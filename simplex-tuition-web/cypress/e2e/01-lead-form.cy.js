@@ -60,3 +60,40 @@ describe('Lead form — validation and errors', () => {
     cy.url().should('include', '/thank-you')
   })
 })
+
+describe('Lead form — into Simplex Desk', () => {
+  const desk = (reply) => cy.intercept('POST', 'https://desk.simplextuition.com.au/api/v1/enquiries/website', reply).as('toDesk')
+  const submit = () => cy.get('[data-cy="lead-form-hero"] [data-cy="form-submit"]').click()
+
+  it('sends Desk what the parent typed and how they found us', () => {
+    cy.stubFormspreeSuccess()
+    desk((req) => {
+      const sent = JSON.parse(req.body)
+      expect(sent).to.include({ form: 'call-back', name: 'Nadia', phone: '0412 999 888', year: 'Year 6', concern: 'The school said something', channel: 'Google', page: '/', place: 'hero', trap: '' })
+      req.reply({ statusCode: 200, body: { received: true } })
+    })
+    cy.visit('/?utm_source=google&utm_medium=organic&utm_campaign=gbp')
+    cy.fillLeadForm('hero', { name: 'Nadia', phone: '0412 999 888', yearLevel: 'Year 6', concern: 'school-said' })
+    submit()
+    cy.wait('@toDesk')
+    cy.url().should('include', '/thank-you')
+  })
+
+  it('never keeps the parent waiting on a slow Desk', () => {
+    cy.stubFormspreeSuccess()
+    desk({ delay: 30000, statusCode: 200, body: { received: true } })
+    cy.visit('/')
+    cy.fillLeadForm('hero')
+    submit()
+    cy.url({ timeout: 3000 }).should('include', '/thank-you')
+  })
+
+  it('still thanks the parent when only Desk got it', () => {
+    cy.stubFormspreeFailure()
+    desk({ statusCode: 200, body: { received: true } })
+    cy.visit('/')
+    cy.fillLeadForm('hero')
+    submit()
+    cy.url().should('include', '/thank-you')
+  })
+})

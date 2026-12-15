@@ -53,6 +53,7 @@ describe('Maths skills map landing — a parent arriving from a post on her phon
       cy.get('[data-cy="map-submit"]').click()
     })
     cy.wait('@signup')
+    cy.get('@desk.all').should('have.length', 0) // an email for a map is not an enquiry
     cy.location('pathname').should('eq', MAP)
     cy.location('hash').should('eq', '#path=M-78-10')
     cy.get('.vc-card', { timeout: 15000 }).should('have.length.lessThan', 60)

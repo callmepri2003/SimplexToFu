@@ -4,6 +4,7 @@ import { CONCERNS, YEAR_LEVELS, PHONE, PHONE_DISPLAY } from '../data/content'
 import { trackEvent, trackLead } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
 import { buildEnquiry, sendToEnquiriesSheet } from '../utils/enquiries'
+import { buildDeskEnquiry, leadReceived, sendToDesk } from '../utils/desk'
 import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
 import { ArrowRight, WhatsApp } from './icons'
 
@@ -60,7 +61,11 @@ export default function LeadForm({ location, suburb, title, dark = false, offer:
     const concernLabel = CONCERNS.find((c) => c.id === concern)?.label ?? ''
     try {
       const attribution = getAttribution()
-      const res = await fetch(import.meta.env.VITE_FORMSPREE_URL, {
+      // Bots fill the hidden field; Formspree discards those, so Desk is not sent them either.
+      const desk = gotcha
+        ? Promise.resolve(false)
+        : sendToDesk(buildDeskEnquiry({ form: 'call-back', name: form.name, phone: form.phone, year: yearLevel, concern: concernLabel, stuckOn, location, suburb, attribution }))
+      const formspree = fetch(import.meta.env.VITE_FORMSPREE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -76,8 +81,7 @@ export default function LeadForm({ location, suburb, title, dark = false, offer:
           _subject: `${offer.subject} — ${form.name} (${yearLevel})${stuckOn ? ` · stuck on ${stuckOn}` : ''} · ${attribution.channel_detail}`,
         }),
       })
-      if (!res.ok) throw new Error('Submission failed')
-      // Bots fill the hidden field; Formspree discards those, so don't log them either.
+      if (!(await leadReceived(formspree, desk))) throw new Error('Submission failed')
       if (!gotcha) sendToEnquiriesSheet(buildEnquiry({ form: { ...form, yearLevel }, concern: concernLabel, location, suburb, attribution, stuckOn }))
       trackLead({ location, concern, year_level: yearLevel, offer: offer.id, channel: attribution.channel, channel_detail: attribution.channel_detail })
       navigate('/thank-you', { state: { offer: offer.id } })

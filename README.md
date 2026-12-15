@@ -41,6 +41,10 @@ npm run build && npm run preview                      # http://localhost:4173
 CYPRESS_BASE_URL=http://localhost:4173 CYPRESS_PRERENDERED=true npm run test:e2e
 ```
 
+## Where an enquiry goes
+
+The call-back form and the Groundwork booking each go to **Simplex Desk** (`src/utils/desk.js`) and to **Formspree**, which emails a copy and is the backup; then to the old Enquiries sheet and, for a booking, the Google Calendar (`integrations/enquiries-sheet`). The parent sees an error only if both Desk and Formspree failed, and never waits on Desk when Formspree worked. Desk accepts these only from simplextuition.com.au, so a preview or a test cannot add to the real list. Its rules for the fields are AC-ENQ-029 to 034 in the Desk repo. The maths map sign-up goes to Formspree only.
+
 ## The maths skills map (`/maths-map` and `/maths-map/open`)
 
 A lead magnet. Content leads to **`/maths-map`**, which asks for one thing, an email, and then opens **`/maths-map/open`**: all of school maths, Kindergarten to Year 12, as one chain a parent can tap through on a phone. Under the map sits the one booking form, which carries the skill the parent was looking at into the lead.
