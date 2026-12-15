@@ -32,13 +32,13 @@ describe('Home — message order and proof', () => {
 describe('Contact links', () => {
   beforeEach(() => cy.visit('/'))
 
-  it('WhatsApp links point at the business number', () => {
+  it('WhatsApp links point at the texting mobile', () => {
     cy.get('a[href*="wa.me"]').should('have.length.at.least', 2).each(($a) => {
       expect($a.attr('href')).to.include('wa.me/61452330300')
     })
   })
 
-  it('phone links use the business number', () => {
-    cy.get('a[href^="tel:"]').each(($a) => expect($a.attr('href')).to.equal('tel:+61452330300'))
+  it('phone links use the company landline', () => {
+    cy.get('a[href^="tel:"]').each(($a) => expect($a.attr('href')).to.equal('tel:+61246015223'))
   })
 })

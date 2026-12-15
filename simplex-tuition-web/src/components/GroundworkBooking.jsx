@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PHONE, PHONE_DISPLAY } from '../data/content'
+import { PHONE, PHONE_DISPLAY, TEXT_PHONE_DISPLAY } from '../data/content'
 import { GROUNDWORK as COPY } from '../data/groundworkCopy'
 import { trackEvent, trackLead } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
@@ -295,7 +295,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
       <p className="gw-foot">
         {B.foot}{' '}
         <a href={whatsappUrl(COPY.whatsapp)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp(`form-${location}`)} data-cy="form-whatsapp">
-          <WhatsApp /> {PHONE_DISPLAY}
+          <WhatsApp /> {TEXT_PHONE_DISPLAY}
         </a>
         {' '}or call <a href={`tel:${PHONE}`} onClick={() => trackPhone(`form-${location}`)}>{PHONE_DISPLAY}</a>.
       </p>
