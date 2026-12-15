@@ -1,8 +1,8 @@
-import { PHONE } from '../data/content'
+import { TEXT_PHONE } from '../data/content'
 import { trackEvent } from '../hooks/useAnalytics'
 import { getAttribution } from './attribution'
 
-const WA_NUMBER = PHONE.replace('+', '')
+const WA_NUMBER = TEXT_PHONE.replace('+', '')
 const DEFAULT_MESSAGE = "Hi Simplex, I'd like to book a free first lesson for my child."
 
 export function whatsappUrl(message = DEFAULT_MESSAGE) {

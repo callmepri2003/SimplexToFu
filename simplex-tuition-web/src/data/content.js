@@ -4,8 +4,12 @@
 // child, the same tutor every week, WWCC-checked tutors, lessons at the Austral
 // space or in the family's home, free 1-hour first lesson.
 
-export const PHONE = '+61452330300'
-export const PHONE_DISPLAY = '0452 330 300'
+// The company landline: every "call us" link and the number shown to Google.
+export const PHONE = '+61246015223'
+export const PHONE_DISPLAY = '02 4601 5223'
+// The mobile, for texting only (WhatsApp links). The landline can't receive messages.
+export const TEXT_PHONE = '+61452330300'
+export const TEXT_PHONE_DISPLAY = '0452 330 300'
 export const REVIEW_COUNT = 13
 export const GOOGLE_REVIEWS_URL = 'https://www.google.com/search?q=Simplex+Tuition+Austral+reviews'
 

@@ -57,7 +57,7 @@ describe('locations', () => {
 })
 
 describe('whatsappUrl', () => {
-  it('links to the business number with an encoded message', () => {
+  it('links to the texting mobile with an encoded message', () => {
     const url = whatsappUrl('Hi & hello')
     expect(url).toBe('https://wa.me/61452330300?text=Hi%20%26%20hello')
   })

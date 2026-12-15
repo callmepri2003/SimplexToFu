@@ -52,7 +52,7 @@ describe('Lead form — validation and errors', () => {
     cy.fillLeadForm('hero')
     cy.get('[data-cy="lead-form-hero"] [data-cy="form-submit"]').click()
     cy.wait('@formspreeError')
-    cy.get('[data-cy="form-error"]').should('be.visible').and('contain.text', '0452 330 300')
+    cy.get('[data-cy="form-error"]').should('be.visible').and('contain.text', '02 4601 5223')
 
     cy.stubFormspreeSuccess()
     cy.get('[data-cy="lead-form-hero"] [data-cy="form-submit"]').click()

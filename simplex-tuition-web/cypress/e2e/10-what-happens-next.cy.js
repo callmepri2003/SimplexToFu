@@ -63,7 +63,7 @@ describe('What happens next — the Groundwork explainer, on a phone', MOBILE, (
   it('a WhatsApp tap is Contact, never Lead: the lead was already counted by the form', () => {
     visit()
     cy.get('[data-cy="nx-whatsapp"]').should('have.attr', 'href').and('match', /^https:\/\/wa\.me\/61452330300\?text=/)
-    cy.get('[data-cy="nx-phone"]').should('have.attr', 'href', 'tel:+61452330300')
+    cy.get('[data-cy="nx-phone"]').should('have.attr', 'href', 'tel:+61246015223')
     cy.get('[data-cy="nx-whatsapp"]').invoke('removeAttr', 'target').invoke('attr', 'href', '#').click()
     cy.get('@fbq').should('have.been.calledWith', 'track', 'Contact')
     cy.get('@fbq').should('not.have.been.calledWith', 'track', 'Lead')
