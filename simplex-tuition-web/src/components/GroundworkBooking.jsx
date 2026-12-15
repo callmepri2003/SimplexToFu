@@ -5,6 +5,7 @@ import { GROUNDWORK as COPY } from '../data/groundworkCopy'
 import { trackEvent, trackLead } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
 import { buildEnquiry, bookSlot } from '../utils/enquiries'
+import { buildDeskEnquiry, leadReceived, sendToDesk } from '../utils/desk'
 import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
 import { bookableDays, slotLabel } from '../utils/slots'
 import { ArrowRight, WhatsApp } from './icons'
@@ -29,8 +30,8 @@ async function fetchTakenSlots() {
 
 // One question at a time, lowest commitment first (the child's year is a tap), the calendar
 // last. The parent picks her own day and time: nothing is confirmed by phone or text afterwards.
-// The booking lands in three places: Formspree (email + archive), the Enquiries tab (channel
-// attribution, Trial Date) and Pri's Google Calendar, all via the same Apps Script hand-off.
+// The booking lands in four places: Formspree (email + archive), Simplex Desk, and, via the Apps
+// Script hand-off, the Enquiries tab (channel attribution, Trial Date) and Pri's Google Calendar.
 export default function GroundworkBooking({ location = 'groundwork' }) {
   const navigate = useNavigate()
   const [step, setStep] = useState(1)
@@ -112,8 +113,16 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
         if (booked && !booked.ok && booked.error === 'slot_taken') return slotGone([...taken, slot.start])
       }
 
-      // 3. The email + archive copy, as every other form on the site.
-      const res = await fetch(import.meta.env.VITE_FORMSPREE_URL, {
+      // 3. Desk, as a new enquiry carrying the time she picked.
+      const desk = gotcha
+        ? Promise.resolve(false)
+        : sendToDesk(buildDeskEnquiry({
+          form: 'groundwork', name: form.parent, phone: form.phone, email: form.email, year: form.year, location, attribution,
+          booking: { child: form.child, slotStart: slot.start, where: form.where, address: atHome ? form.address : '' },
+        }))
+
+      // 4. The email + archive copy, as every other form on the site.
+      const formspree = fetch(import.meta.env.VITE_FORMSPREE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -133,7 +142,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
           _subject: `${OFFER.subject} — ${chosen} · ${form.parent} for ${form.child} (${form.year}) · ${where}`,
         }),
       })
-      if (!res.ok) throw new Error('Submission failed')
+      if (!(await leadReceived(formspree, desk))) throw new Error('Submission failed')
       trackLead({ location, year_level: form.year, offer: OFFER.id, channel: attribution.channel, channel_detail: attribution.channel_detail })
       navigate('/thank-you', { state: { offer: OFFER.id, child: form.child, where: form.where, address: form.address, slot: chosen } })
     } catch {
