@@ -3,6 +3,7 @@ import { locations, getLocation } from '../data/locations'
 import { CHAIN_PATH, MAP_PATH } from '../data/skillsChainCopy'
 import { GROUNDWORK, GROUNDWORK_PATH } from '../data/groundworkCopy'
 import { WHAT_HAPPENS_NEXT_PATH } from '../data/whatHappensNextCopy'
+import { PRIVACY_PATH } from '../data/privacyCopy'
 
 // Per-page <head> data as plain functions, so the same values feed useSeo in
 // the browser and the build-time prerender (scripts/prerender.js). Crawlers
@@ -158,6 +159,15 @@ export function whatHappensNextSeo() {
   }
 }
 
+// Linked from every footer and from our Meta app. Reachable by anyone, but not a page to rank.
+export function privacySeo() {
+  return {
+    title: 'Privacy policy | Simplex Tuition',
+    description: 'What Simplex Tuition collects about you and your child, why, who else handles it, and how to see it, correct it or have it deleted.',
+    robots: NOINDEX,
+  }
+}
+
 export function thankYouSeo() {
   return {
     title: 'Thanks — we’ll call you within 24 hours | Simplex Tuition',
@@ -177,7 +187,7 @@ export function notFoundSeo() {
 // Every path the build writes to static HTML, and the subset worth indexing.
 export const INDEXABLE_PATHS = ['/', '/tutoring', ...locations.map((l) => `/tutoring/${l.slug}`), MAP_PATH, GROUNDWORK_PATH]
 // The map page is prerendered (every route needs its own file on Vercel) but not indexed.
-export const PRERENDER_PATHS = [...INDEXABLE_PATHS, CHAIN_PATH, '/thank-you', WHAT_HAPPENS_NEXT_PATH]
+export const PRERENDER_PATHS = [...INDEXABLE_PATHS, CHAIN_PATH, '/thank-you', WHAT_HAPPENS_NEXT_PATH, PRIVACY_PATH]
 
 export function seoForPath(path) {
   if (path === '/') return homeSeo()
@@ -187,6 +197,7 @@ export function seoForPath(path) {
   if (path === GROUNDWORK_PATH) return groundworkSeo()
   if (path === '/thank-you') return thankYouSeo()
   if (path === WHAT_HAPPENS_NEXT_PATH) return whatHappensNextSeo()
+  if (path === PRIVACY_PATH) return privacySeo()
   const suburb = path.match(/^\/tutoring\/([^/]+)$/)
   const loc = suburb && getLocation(suburb[1])
   return loc ? locationSeo(loc) : notFoundSeo()

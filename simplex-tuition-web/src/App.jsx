@@ -7,10 +7,12 @@ import SkillsMapLanding from './pages/SkillsMapLanding'
 import SkillsChain from './pages/SkillsChain'
 import Groundwork from './pages/Groundwork'
 import WhatHappensNext from './pages/WhatHappensNext'
+import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import { CHAIN_PATH, MAP_PATH } from './data/skillsChainCopy'
 import { GROUNDWORK_PATH } from './data/groundworkCopy'
 import { WHAT_HAPPENS_NEXT_PATH } from './data/whatHappensNextCopy'
+import { PRIVACY_PATH } from './data/privacyCopy'
 import RouteTracker from './components/RouteTracker'
 
 // Router-agnostic so the browser (BrowserRouter, main.jsx) and the prerender
@@ -26,6 +28,7 @@ export default function App() {
         <Route path={CHAIN_PATH} element={<SkillsChain />} />
         <Route path={GROUNDWORK_PATH} element={<Groundwork />} />
         <Route path={WHAT_HAPPENS_NEXT_PATH} element={<WhatHappensNext />} />
+        <Route path={PRIVACY_PATH} element={<Privacy />} />
         <Route path="/thank-you" element={<ThankYou />} />
         {/* Retired page. vercel.json 308s it in production; this covers dev. */}
         <Route path="/diagnostic" element={<Navigate to="/" replace />} />
