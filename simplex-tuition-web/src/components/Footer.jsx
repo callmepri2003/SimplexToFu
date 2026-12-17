@@ -33,6 +33,7 @@ export default function Footer({ minimal = false }) {
         <div className="foot-bottom">
           <span suppressHydrationWarning>&copy; {new Date().getFullYear()} Simplex Tuition</span>
           <span>All tutors hold a Working With Children Check</span>
+          <Link to="/privacy" data-cy="footer-privacy">Privacy</Link>
         </div>
       </div>
     </footer>

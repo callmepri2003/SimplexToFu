@@ -11,6 +11,7 @@ Every page on simplextuition.com.au that a campaign, post, flyer or form sends p
 | `/maths-map/open` | The map itself (gated by the email, or `?pass=family` from a tutor's text) | From `/maths-map`, or a tutor's link | no | live | `skillsChainCopy.js` | booking form under the map fires `Lead` with `offer: diagnostic` |
 | `/groundwork` | Book the free maths diagnostic (in-page calendar) | Groundwork website ads, `utm_campaign=groundwork-t1-2027`, `utm_content=<ad code>` | yes | live | `src/data/groundworkCopy.js` | booking fires `Lead` with `offer: groundwork`; `utm_content` travels into the Enquiries sheet |
 | `/what-happens-next` | Explain the whole Groundwork program to a lead who already gave her number (no ask; one WhatsApp line at the end) | The Meta **instant form**'s thank-you button "See how it works" (`utm_medium=lead-form`) | no | live | `src/data/whatHappensNextCopy.js` (skills read from `skillsChain.json`) | fires Meta `ViewContent` on load; WhatsApp/phone taps fire `Contact`, never `Lead` (the form already counted it) |
+| `/privacy` | Say what we collect and how to have it deleted (no ask) | Every footer; our Meta app's privacy policy and data deletion links (`/privacy#delete`) | no | live | `src/data/privacyCopy.js` | — |
 | `/thank-you` | Confirm a website booking or lead; save our number | After any website form | no | live | `src/pages/ThankYou.jsx` | — |
 | `/diagnostic` | Retired. 308 → `/` (`vercel.json`) | Old links only | no | redirect | — | — |
 
