@@ -5,7 +5,7 @@
 // number and Pri is calling her. So: why years hide the problem, the map, what the free
 // diagnostic does step by step, what the lessons are if she joins, what happens between
 // lessons, what she sees on her phone, what Groundwork is not, and her questions. One quiet
-// WhatsApp line at the very end. Held to the same tests as the other copy files: no banned
+// text line at the very end. Held to the same tests as the other copy files: no banned
 // words, no dollar amounts (decision 0003: price is said in the room), h1 never a question,
 // headings are sentences. Every skill named here is read from the real chain data.
 import { GROUNDWORK } from './groundworkCopy'
@@ -132,9 +132,9 @@ export const NEXT = {
 
   final: {
     h2: 'That is Groundwork.',
-    body: 'Pri will call you to pick a time for the diagnostic. If a question came up while you read, send it on WhatsApp and we will answer it before the call.',
-    whatsapp: 'Ask on WhatsApp',
-    whatsappText: 'Hi Simplex, I read the Groundwork page and have a question.',
+    body: 'Pri will call you to pick a time for the diagnostic. If a question came up while you read, send it by text and we will answer it before the call.',
+    textLabel: 'Ask by text',
+    textMessage: 'Hi Simplex, I read the Groundwork page and have a question.',
     callLabel: 'Or call',
   },
 }

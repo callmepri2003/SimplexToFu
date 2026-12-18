@@ -32,10 +32,12 @@ describe('Home — message order and proof', () => {
 describe('Contact links', () => {
   beforeEach(() => cy.visit('/'))
 
-  it('WhatsApp links point at the texting mobile', () => {
-    cy.get('a[href*="wa.me"]').should('have.length.at.least', 2).each(($a) => {
-      expect($a.attr('href')).to.include('wa.me/61452330300')
+  it('Text links point at the Desk text line, never a personal mobile', () => {
+    cy.get('a[href^="sms:"]').should('have.length.at.least', 2).each(($a) => {
+      expect($a.attr('href')).to.match(/^sms:\+61468155223\?&body=/)
     })
+    cy.get('a[href*="wa.me"]').should('not.exist')
+    cy.get('body').invoke('html').should('not.include', '452330300')
   })
 
   it('phone links use the company landline', () => {

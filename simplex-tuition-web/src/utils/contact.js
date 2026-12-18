@@ -2,18 +2,19 @@ import { TEXT_PHONE } from '../data/content'
 import { trackEvent } from '../hooks/useAnalytics'
 import { getAttribution } from './attribution'
 
-const WA_NUMBER = TEXT_PHONE.replace('+', '')
 const DEFAULT_MESSAGE = "Hi Simplex, I'd like to book a free first lesson for my child."
 
-export function whatsappUrl(message = DEFAULT_MESSAGE) {
-  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`
+// Opens the phone's own messages app with the text started. "?&body=" is the form both
+// iPhone and Android accept.
+export function textUrl(message = DEFAULT_MESSAGE) {
+  return `sms:${TEXT_PHONE}?&body=${encodeURIComponent(message)}`
 }
 
-// A WhatsApp tap is intent, not a confirmed lead, so Meta gets the standard
+// A text tap is intent, not a confirmed lead, so Meta gets the standard
 // Contact event and optimisation stays pointed at real form submissions (Lead).
-export function trackWhatsApp(location) {
+export function trackText(location) {
   const { channel, channel_detail } = getAttribution()
-  trackEvent('whatsapp_clicked', { location, channel, channel_detail })
+  trackEvent('text_clicked', { location, channel, channel_detail })
   if (typeof window.fbq === 'function') window.fbq('track', 'Contact')
 }
 

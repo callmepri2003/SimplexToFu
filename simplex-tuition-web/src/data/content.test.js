@@ -1,7 +1,7 @@
 import { describe, it } from 'vitest'
 import { CONCERNS, DOORS, FAQS, REVIEWS, STEPS, TUTOR_POINTS, YEAR_LEVELS } from './content'
 import { locations, getLocation } from './locations'
-import { whatsappUrl } from '../utils/contact'
+import { textUrl } from '../utils/contact'
 
 // Words the avatar document bans from customer-facing copy (AVATAR_MASTER §8).
 const BANNED = [/\belite\b/i, /excellence/i, /unlock/i, /potential/i, /guarantee/i, /struggling students/i]
@@ -56,13 +56,13 @@ describe('locations', () => {
   })
 })
 
-describe('whatsappUrl', () => {
-  it('links to the texting mobile with an encoded message', () => {
-    const url = whatsappUrl('Hi & hello')
-    expect(url).toBe('https://wa.me/61452330300?text=Hi%20%26%20hello')
+describe('textUrl', () => {
+  it('opens a text to the Desk text line with an encoded message', () => {
+    const url = textUrl('Hi & hello')
+    expect(url).toBe('sms:+61468155223?&body=Hi%20%26%20hello')
   })
 
   it('has a default booking message', () => {
-    expect(whatsappUrl()).toContain('free%20first%20lesson')
+    expect(textUrl()).toContain('free%20first%20lesson')
   })
 })

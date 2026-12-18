@@ -32,8 +32,8 @@ describe('what-happens-next copy', () => {
   })
 
   it('explains the program rather than asking for a call: no button copy in the hero, the ask is last', () => {
-    expect(NEXT.hero).not.toHaveProperty('whatsapp')
-    expect(NEXT.final.whatsapp).toBeTruthy()
+    expect(NEXT.hero).not.toHaveProperty('textLabel')
+    expect(NEXT.final.textLabel).toBeTruthy()
   })
 
   it('names only real skills, read from the chain data', () => {

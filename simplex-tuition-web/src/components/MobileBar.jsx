@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { trackEvent } from '../hooks/useAnalytics'
-import { whatsappUrl, trackWhatsApp } from '../utils/contact'
-import { WhatsApp } from './icons'
+import { textUrl, trackText } from '../utils/contact'
+import { Message } from './icons'
 
 // Phone-only sticky bar. Appears once the hero form has scrolled away and hides
 // again whenever a form is on screen, so it never covers the thing it points to.
@@ -37,8 +37,8 @@ export default function MobileBar() {
       <a className="btn btn-primary" href="#book" tabIndex={show ? 0 : -1} onClick={() => trackEvent('cta_clicked', { location: 'mobile-bar' })}>
         Book a free lesson
       </a>
-      <a className="btn btn-wa" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" tabIndex={show ? 0 : -1} onClick={() => trackWhatsApp('mobile-bar')} aria-label="WhatsApp us">
-        <WhatsApp /> <span>WhatsApp</span>
+      <a className="btn btn-wa" href={textUrl()} tabIndex={show ? 0 : -1} onClick={() => trackText('mobile-bar')} aria-label="Text us">
+        <Message /> <span>Text us</span>
       </a>
     </div>
   )

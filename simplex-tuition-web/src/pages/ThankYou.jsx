@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
 import { PHONE, PHONE_DISPLAY } from '../data/content'
 import { GROUNDWORK } from '../data/groundworkCopy'
-import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
-import { WhatsApp } from '../components/icons'
+import { textUrl, trackText, trackPhone } from '../utils/contact'
+import { Message } from '../components/icons'
 import { thankYouSeo } from '../seo/pages'
 import { useSeo } from '../hooks/useSeo'
 
@@ -42,8 +42,8 @@ export default function ThankYou() {
             : <p>We'll ask a few questions about your child, then find a time for their free one-hour lesson, at our Austral space or in your home.</p>}
         <p className="thanks-save">Save our number so you know it's us: <a href={`tel:${PHONE}`} onClick={() => trackPhone('thank-you')}>{PHONE_DISPLAY}</a></p>
         <div className="thanks-actions">
-          <a className="btn btn-wa" href={whatsappUrl(groundwork ? 'Hi Simplex, I just booked the free maths diagnostic on your website.' : diagnostic ? "Hi Simplex, I just asked for a maths diagnostic on your website." : "Hi Simplex, I just booked a free lesson on your website.")} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp('thank-you')}>
-            <WhatsApp /> Can't wait? WhatsApp us
+          <a className="btn btn-wa" href={textUrl(groundwork ? 'Hi Simplex, I just booked the free maths diagnostic on your website.' : diagnostic ? "Hi Simplex, I just asked for a maths diagnostic on your website." : "Hi Simplex, I just booked a free lesson on your website.")} onClick={() => trackText('thank-you')}>
+            <Message /> Can't wait? Text us
           </a>
           <Link to="/" className="thanks-back">Back to home</Link>
         </div>

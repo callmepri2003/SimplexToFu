@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PHONE, PHONE_DISPLAY } from '../data/content'
 import { locations } from '../data/locations'
-import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
+import { textUrl, trackText, trackPhone } from '../utils/contact'
 
 // `minimal` is for a page with one job of its own (the maths skills map asks for an email): who we
 // are and how to reach us stay, the suburb links and the booking link go. That page has no #book.
@@ -25,7 +25,7 @@ export default function Footer({ minimal = false }) {
           <div className="foot-col">
             <h4>Get in touch</h4>
             <a href={`tel:${PHONE}`} onClick={() => trackPhone('footer')}>{PHONE_DISPLAY}</a>
-            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp('footer')}>WhatsApp us</a>
+            <a href={textUrl()} onClick={() => trackText('footer')}>Text us</a>
             {!minimal && <a href="#book">Book a free lesson</a>}
             <p>Austral, NSW 2179</p>
           </div>
