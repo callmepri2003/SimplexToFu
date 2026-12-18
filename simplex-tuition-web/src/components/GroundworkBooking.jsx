@@ -6,9 +6,9 @@ import { trackEvent, trackLead } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
 import { buildEnquiry, bookSlot } from '../utils/enquiries'
 import { buildDeskEnquiry, leadReceived, sendToDesk } from '../utils/desk'
-import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
+import { textUrl, trackText, trackPhone } from '../utils/contact'
 import { bookableDays, slotLabel } from '../utils/slots'
-import { ArrowRight, WhatsApp } from './icons'
+import { ArrowRight, Message } from './icons'
 
 const STEPS = 5
 const OFFER = { id: 'groundwork', subject: 'New Groundwork diagnostic booking' }
@@ -303,8 +303,8 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
 
       <p className="gw-foot">
         {B.foot}{' '}
-        <a href={whatsappUrl(COPY.whatsapp)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp(`form-${location}`)} data-cy="form-whatsapp">
-          <WhatsApp /> {TEXT_PHONE_DISPLAY}
+        <a href={textUrl(COPY.textMessage)} onClick={() => trackText(`form-${location}`)} data-cy="form-text">
+          <Message /> {TEXT_PHONE_DISPLAY}
         </a>
         {' '}or call <a href={`tel:${PHONE}`} onClick={() => trackPhone(`form-${location}`)}>{PHONE_DISPLAY}</a>.
       </p>

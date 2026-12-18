@@ -108,13 +108,13 @@ export const GROUNDWORK = {
     submit: 'Pick a time to book',
     submitFor: (when) => `Book ${when}`,
     submitting: 'Booking…',
-    foot: 'Prefer to message? WhatsApp us.',
+    foot: 'Prefer to message? Text us.',
     privacy: 'Free. No contract. We only use your details to book and confirm the diagnostic.',
-    error: 'Sorry, that did not send. Please try again, or WhatsApp us.',
+    error: 'Sorry, that did not send. Please try again, or text us.',
     slotTaken: 'Sorry, someone just took that time. Please pick another.',
   },
 
   years: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'Year 6', 'Year 7', 'Year 8', 'Year 9', 'Year 10'],
 
-  whatsapp: 'Hi Simplex, I would like to book the free maths diagnostic for my child.',
+  textMessage: 'Hi Simplex, I would like to book the free maths diagnostic for my child.',
 }

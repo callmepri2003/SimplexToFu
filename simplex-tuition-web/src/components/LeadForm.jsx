@@ -5,8 +5,8 @@ import { trackEvent, trackLead } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
 import { buildEnquiry, sendToEnquiriesSheet } from '../utils/enquiries'
 import { buildDeskEnquiry, leadReceived, sendToDesk } from '../utils/desk'
-import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
-import { ArrowRight, WhatsApp } from './icons'
+import { textUrl, trackText, trackPhone } from '../utils/contact'
+import { ArrowRight, Message } from './icons'
 
 const FREE_LESSON = {
   id: 'free-lesson',
@@ -149,8 +149,8 @@ export default function LeadForm({ location, suburb, title, dark = false, offer:
 
       <p className="lead-foot">
         {offer.foot ? `${offer.foot} ` : ''}Rather text?{' '}
-        <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp(`form-${location}`)} data-cy="form-whatsapp">
-          <WhatsApp /> WhatsApp us
+        <a href={textUrl()} onClick={() => trackText(`form-${location}`)} data-cy="form-text">
+          <Message /> Text us
         </a>
         {' '}or call <a href={`tel:${PHONE}`} onClick={() => trackPhone(`form-${location}`)}>{PHONE_DISPLAY}</a>
       </p>

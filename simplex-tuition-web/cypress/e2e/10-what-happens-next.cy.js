@@ -15,14 +15,14 @@ describe('What happens next — the Groundwork explainer, on a phone', MOBILE, (
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(390))
   })
 
-  it('asks for nothing: no form, no booking button, no sticky bar, no header phone; one WhatsApp line, last', () => {
+  it('asks for nothing: no form, no booking button, no sticky bar, no header phone; one text line, last', () => {
     visit()
     cy.get('main form').should('not.exist')
     cy.get('.site-header .nav-cta').should('not.exist')
     cy.get('[data-cy="mobile-bar"]').should('not.exist')
     cy.contains('a, button', /book a free lesson/i).should('not.exist')
     cy.get('main .btn-wa').should('have.length', 1)
-    cy.get('[data-cy="nx-final"] [data-cy="nx-whatsapp"]').should('exist')
+    cy.get('[data-cy="nx-final"] [data-cy="nx-text"]').should('exist')
   })
 
   it('follows the brand rules: one swipe, in the headline, which is not a question; no price', () => {
@@ -60,11 +60,11 @@ describe('What happens next — the Groundwork explainer, on a phone', MOBILE, (
     cy.title().should('contain', 'How Groundwork works')
   })
 
-  it('a WhatsApp tap is Contact, never Lead: the lead was already counted by the form', () => {
+  it('a text tap is Contact, never Lead: the lead was already counted by the form', () => {
     visit()
-    cy.get('[data-cy="nx-whatsapp"]').should('have.attr', 'href').and('match', /^https:\/\/wa\.me\/61452330300\?text=/)
+    cy.get('[data-cy="nx-text"]').should('have.attr', 'href').and('match', /^sms:\+61468155223\?&body=/)
     cy.get('[data-cy="nx-phone"]').should('have.attr', 'href', 'tel:+61246015223')
-    cy.get('[data-cy="nx-whatsapp"]').invoke('removeAttr', 'target').invoke('attr', 'href', '#').click()
+    cy.get('[data-cy="nx-text"]').invoke('attr', 'href', '#').click()
     cy.get('@fbq').should('have.been.calledWith', 'track', 'Contact')
     cy.get('@fbq').should('not.have.been.calledWith', 'track', 'Lead')
   })

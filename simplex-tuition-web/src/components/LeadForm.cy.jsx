@@ -29,8 +29,8 @@ describe('<LeadForm />', () => {
     cy.get('[data-cy="form-concern-protect"]').click().should('have.attr', 'aria-pressed', 'false')
   })
 
-  it('offers a WhatsApp fallback', () => {
+  it('offers a text fallback', () => {
     mountForm()
-    cy.get('[data-cy="form-whatsapp"]').should('have.attr', 'href').and('include', 'wa.me/61452330300')
+    cy.get('[data-cy="form-text"]').should('have.attr', 'href').and('match', /^sms:\+61468155223\?&body=/)
   })
 })

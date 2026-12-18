@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import FAQ from '../components/sections/FAQ'
-import { ArrowRight, Check, WhatsApp } from '../components/icons'
+import { ArrowRight, Check, Message } from '../components/icons'
 import { PHONE, PHONE_DISPLAY } from '../data/content'
 import { CHAIN_IDS, EXAMPLE_IDS, NEXT as COPY, skill } from '../data/whatHappensNextCopy'
 import { trackEvent, trackViewContent } from '../hooks/useAnalytics'
 import { useSeo } from '../hooks/useSeo'
 import { whatHappensNextSeo } from '../seo/pages'
-import { whatsappUrl, trackWhatsApp, trackPhone } from '../utils/contact'
+import { textUrl, trackText, trackPhone } from '../utils/contact'
 import '../styles/groundwork.css'
 import '../styles/what-happens-next.css'
 
@@ -19,7 +19,7 @@ const EXAMPLES = EXAMPLE_IDS.map(skill)
 
 // The page a parent reaches from the instant form's "See how it works" button. She has already
 // seen the form's thank-you and given her number, so this page explains Groundwork from top to
-// bottom and asks for nothing: no form, no booking button, one quiet WhatsApp line at the end.
+// bottom and asks for nothing: no form, no booking button, one quiet text line at the end.
 // Minimal header and footer so nothing competes with the reading (§14 pattern).
 export default function WhatHappensNext() {
   useSeo(SEO)
@@ -181,8 +181,8 @@ export default function WhatHappensNext() {
             <h2>{COPY.final.h2}</h2>
             <p>{COPY.final.body}</p>
             <div className="nx-actions">
-              <a className="btn btn-wa" href={whatsappUrl(COPY.final.whatsappText)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp('next-final')} data-cy="nx-whatsapp">
-                <WhatsApp /> {COPY.final.whatsapp}
+              <a className="btn btn-wa" href={textUrl(COPY.final.textMessage)} onClick={() => trackText('next-final')} data-cy="nx-text">
+                <Message /> {COPY.final.textLabel}
               </a>
               <span className="nx-call">{COPY.final.callLabel} <a href={`tel:${PHONE}`} onClick={() => trackPhone('next-final')} data-cy="nx-phone">{PHONE_DISPLAY}</a></span>
             </div>
