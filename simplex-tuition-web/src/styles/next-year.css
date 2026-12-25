@@ -2,13 +2,31 @@
    progress bar, back link) and adds the tap-to-answer options. Tokens only, no hex. */
 
 /* ── One step: headline beside the form on a laptop, above it on a phone ─── */
-.ny-hero { padding-top: clamp(24px, 4vw, 56px); padding-bottom: clamp(40px, 6vw, 80px); }
+.ny-hero { padding-top: clamp(20px, 2.6vw, 40px); padding-bottom: clamp(32px, 4vw, 56px); }
 .ny-hero-wrap { display: grid; grid-template-columns: 1fr minmax(0, 500px); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .ny-hero h1 { font-size: clamp(32px, 3.3vw, 46px); margin-top: 10px; text-wrap: pretty; }
 .ny-hero .hero-sub { color: var(--ink-2); font-size: clamp(18px, 1.7vw, 20px); margin-top: 18px; max-width: 46ch; }
 .ny-stars { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
 .ny-stars svg { height: 18px; width: auto; }
 .ny-card { max-width: 500px; justify-self: end; }
+
+/* ── The strip under the hero: the mechanism as a chain, cause → cause → result ─ */
+.ny-flow { margin-top: clamp(18px, 2vw, 26px); padding-top: clamp(14px, 1.6vw, 20px); border-top: 1px solid var(--line); }
+.ny-flow-h { font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 10px; }
+.ny-flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; counter-reset: none; }
+.ny-flow-steps li { position: relative; display: grid; grid-template-columns: 24px 1fr; column-gap: 10px; align-items: center; background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.ny-flow-steps li > p { grid-column: 1 / -1; }
+.ny-flow-steps li:not(:last-child)::after {
+  content: ''; position: absolute; top: 50%; right: -22px; width: 16px; height: 16px; transform: translateY(-50%);
+  background: var(--ink); clip-path: polygon(0 20%, 55% 20%, 55% 0, 100% 50%, 55% 100%, 55% 80%, 0 80%);
+}
+.ny-flow-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; }
+.ny-flow-steps h3 { font-size: 17px; line-height: 1.25; margin: 0; }
+.ny-flow-steps li > p { margin-top: 5px; }
+.ny-flow-steps p { font-size: 14.5px; line-height: 1.35; color: var(--ink-2); margin: 0; }
+.ny-flow-end { background: var(--hl) !important; border-color: var(--ink) !important; }
+.ny-flow-end .ny-flow-num { background: var(--ink); }
+.ny-flow-end p { color: var(--ink); }
 
 /* ── The options: whole-width rows, easy to hit with a thumb ─────────────── */
 .ny-options { display: grid; gap: 10px; }
@@ -68,5 +86,9 @@
   .ny-card .gw-q { font-size: 22px; }
   .ny-option { min-height: 56px; font-size: 16px; }
   .ny-vsl { margin-top: 16px; }
+  .ny-flow-steps { grid-template-columns: 1fr; gap: 22px; }
+  .ny-flow-steps li { column-gap: 12px; align-items: start; }
+  .ny-flow-steps li > p { grid-column: 2; margin-top: 2px; }
+  .ny-flow-steps li:not(:last-child)::after { top: auto; right: auto; left: 50%; bottom: -19px; transform: translateX(-50%) rotate(90deg); }
   .ny-final-btn { width: 100%; }
 }

@@ -12,6 +12,11 @@ describe('Next year landing — a parent who was scrolling Facebook a moment ago
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(390))
   })
 
+  it('shows how it works as a four-step chain under the form, ending in the result', () => {
+    cy.get('[data-cy="ny-hero"] [data-cy="ny-flow"] li').should('have.length', 4)
+    cy.get('[data-cy="ny-flow"] li').last().should('have.class', 'ny-flow-end').and('contain', 'Class makes sense again')
+  })
+
   it('follows the brand rules: one highlighter swipe in the h1, no question there, no price, no header phone', () => {
     cy.get('main .hl').should('have.length', 1)
     cy.get('h1 .hl').should('exist')

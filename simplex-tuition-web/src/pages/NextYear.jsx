@@ -72,6 +72,20 @@ export default function NextYear() {
             </div>
             <NextYearForm location="next-year" />
           </div>
+          <div className="wrap">
+            <div className="ny-flow" data-cy="ny-flow">
+              <h2 className="ny-flow-h">{COPY.flow.h}</h2>
+              <ol className="ny-flow-steps">
+                {COPY.flow.steps.map((s, i) => (
+                  <li key={s.title} className={i === COPY.flow.steps.length - 1 ? 'ny-flow-end' : undefined}>
+                    <span className="ny-flow-num" aria-hidden="true">{i + 1}</span>
+                    <h3>{s.title}</h3>
+                    <p>{s.body}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </section>
 
         <Reviews />

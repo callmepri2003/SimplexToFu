@@ -105,6 +105,19 @@ export const NEXT_YEAR = {
   // Order: proof from parents (reviews, home-page section) → how it works → real lessons
   // (photos) → who teaches (tutors) → why one-on-one → her questions → back to the form.
   // Every claim here is one content.js already holds to be true every time.
+  // The strip along the bottom of the hero, for the ad "See how we help your child get good at
+  // maths". The mechanism as a chain she can follow in one glance: each step causes the next,
+  // and the last one is the result she wants. Short enough for one line each on a laptop.
+  flow: {
+    h: 'How we help your child get good at maths',
+    steps: [
+      { title: 'We test the earlier years', body: 'In a free first lesson, we check the skills from the years before.' },
+      { title: 'We find what is missing', body: 'Most children are missing only a few skills, not everything.' },
+      { title: 'We teach those first', body: 'One-on-one, one skill at a time, until it sticks.' },
+      { title: 'Class makes sense again', body: 'New work builds on skills they now have. The confidence comes back.' },
+    ],
+  },
+
   how: {
     eyebrow: 'How it works',
     h2: 'Find the gaps first. Then fix them.',
