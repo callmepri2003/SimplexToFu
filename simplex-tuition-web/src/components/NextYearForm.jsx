@@ -4,12 +4,13 @@ import { PHONE_DISPLAY } from '../data/content'
 import { trackEvent, trackLead } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
 import { buildEnquiry, sendToEnquiriesSheet } from '../utils/enquiries'
-import { buildLandingEnquiry, buildStepNote, leadReceived, newVisitId, sendStep, sendToDesk } from '../utils/desk'
+import { buildLandingEnquiry, buildStepNote, leadReceived, newVisitId, questionsVersion, sendStep, sendToDesk } from '../utils/desk'
 import { ArrowRight, Check } from './icons'
 
 const F = NEXT_YEAR.form
 const STEPS = F.questions.length + 1
 const CONTACT = { id: 'contact', q: F.contact.q }
+const VERSION = questionsVersion([...F.questions, CONTACT])
 
 // Four taps, then name and number. A tap on an option moves straight on, so the first three
 // screens ask nothing harder than "which one is you?".
@@ -33,7 +34,7 @@ export default function NextYearForm({ location = 'next-year' }) {
   const note = (n, event) => {
     const q = F.questions[n - 1] ?? CONTACT
     const ad = new URLSearchParams(window.location.search).get('utm_content') || ''
-    sendStep(buildStepNote({ visit, step: n, steps: STEPS, event, question: q.id, questionText: q.q, ad }))
+    sendStep(buildStepNote({ visit, version: VERSION, step: n, steps: STEPS, event, question: q.id, questionText: q.q, ad }))
   }
 
   // Each step, the first included, is counted when it is shown. Desk keeps one per step, so a

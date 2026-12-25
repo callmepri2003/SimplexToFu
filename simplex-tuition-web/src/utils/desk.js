@@ -62,10 +62,11 @@ export function buildLandingEnquiry({ formName, name, phone, questions, location
 // else), so local runs, previews and tests add nothing.
 export const DESK_STEPS_URL = 'https://desk.simplextuition.com.au/api/v1/site/steps'
 
-export function buildStepNote({ visit, step, steps, event, question, questionText, ad }) {
+export function buildStepNote({ visit, version, step, steps, event, question, questionText, ad }) {
   return {
     page: clip(window.location.pathname),
     visit: clip(visit, 60),
+    version: clip(version, 64),
     step,
     steps,
     event,
@@ -74,6 +75,22 @@ export function buildStepNote({ visit, step, steps, event, question, questionTex
     ...(ad ? { ad: clip(ad, 100) } : {}),
     trap: '',
   }
+}
+
+// A short code for one set of questions: it changes by itself when any step's id or words, their
+// order or their number change, so Desk can keep each version's numbers apart. Never edit by hand.
+// FNV-1a, run twice with different seeds for 16 hex characters: small, synchronous, deterministic.
+export function questionsVersion(steps) {
+  const text = JSON.stringify(steps.map((s) => [s.id, s.q]))
+  const fnv = (seed) => {
+    let h = seed
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i)
+      h = Math.imul(h, 0x01000193) >>> 0
+    }
+    return h.toString(16).padStart(8, '0')
+  }
+  return fnv(0x811c9dc5) + fnv(0x01000193)
 }
 
 export const isLiveSite = (host = window.location.hostname) => /(^|\.)simplextuition\.com\.au$/.test(host)

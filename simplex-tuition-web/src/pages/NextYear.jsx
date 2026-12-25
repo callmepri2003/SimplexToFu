@@ -65,7 +65,8 @@ export default function NextYear() {
             <div className="ny-hero-copy">
               <p className="eyebrow">{COPY.hero.eyebrow}</p>
               <h1 data-cy="hero-headline">{COPY.hero.h1[0]}<span className="hl">{COPY.hero.h1[1]}</span>{COPY.hero.h1[2]}</h1>
-              <Vsl />
+              {/* Hidden until the video is filmed (owner, Dec 2026): set vsl.src in nextYearCopy.js and it shows. */}
+              {COPY.vsl.src && <Vsl />}
               <p className="hero-sub">{COPY.hero.sub}</p>
               <p className="ny-stars"><Stars /> <span>{COPY.trust.reviewsNote(REVIEW_COUNT)}</span></p>
             </div>

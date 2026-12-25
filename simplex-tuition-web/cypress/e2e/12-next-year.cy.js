@@ -6,8 +6,8 @@ describe('Next year landing — a parent who was scrolling Facebook a moment ago
 
   it('puts the first question on the first screen and never scrolls sideways', () => {
     cy.get('[data-cy="hero-headline"]').should('be.visible')
-    cy.get('[data-cy="ny-step-situation"] .gw-q').then(($q) => {
-      expect($q[0].getBoundingClientRect().top, 'the first question starts in the first screen').to.be.below(844)
+    cy.get('[data-cy="ny-step-situation"] .ny-option').first().then(($o) => {
+      expect($o[0].getBoundingClientRect().bottom, 'the first answer is in the first screen').to.be.at.most(844)
     })
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(390))
   })
@@ -20,8 +20,8 @@ describe('Next year landing — a parent who was scrolling Facebook a moment ago
     cy.get('header a[href^="tel:"]').should('not.exist')
   })
 
-  it('has the video slot under the headline and trust sections that all send her back to the one form', () => {
-    cy.get('[data-cy="ny-hero"] [data-cy="ny-vsl"]').should('exist')
+  it('has no video until one is filmed, and trust sections that all send her back to the one form', () => {
+    cy.get('[data-cy="ny-vsl"]').should('not.exist')
     ;['reviews', 'ny-how', 'lesson-photos', 'tutors', 'one-on-one', 'faq', 'ny-final'].forEach((s) => cy.get(`[data-cy="${s}"]`).should('exist'))
     cy.get('main form').should('have.length', 0) // the form steps are buttons until the last one
     cy.get('[data-cy="ny-final-cta"]').should('have.attr', 'href', '#book')

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildDeskEnquiry, buildLandingEnquiry, buildStepNote, DESK_TIMEOUT_MS, DESK_URL, isLiveSite, leadReceived, newVisitId, sendStep, sendToDesk } from './desk'
+import { buildDeskEnquiry, buildLandingEnquiry, buildStepNote, DESK_TIMEOUT_MS, DESK_URL, isLiveSite, leadReceived, newVisitId, questionsVersion, sendStep, sendToDesk } from './desk'
 
 const attribution = { channel: 'Google', channel_detail: 'Google Business Profile' }
 const answer = (status, body) => new Response(JSON.stringify(body), { status })
@@ -93,8 +93,8 @@ describe('step counts for Desk', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('carries counts only: which step, of how many, shown or answered, never what was picked', () => {
-    const n = buildStepNote({ visit: 'abc', step: 2, steps: 5, event: 'answer', question: 'year', questionText: 'What year will they be in next year?', ad: 'gw-ad-10' })
-    expect(n).toEqual({ page: '/', visit: 'abc', step: 2, steps: 5, event: 'answer', question: 'year', questionText: 'What year will they be in next year?', ad: 'gw-ad-10', trap: '' })
+    const n = buildStepNote({ visit: 'abc', version: 'v1', step: 2, steps: 5, event: 'answer', question: 'year', questionText: 'What year will they be in next year?', ad: 'gw-ad-10' })
+    expect(n).toEqual({ page: '/', visit: 'abc', version: 'v1', step: 2, steps: 5, event: 'answer', question: 'year', questionText: 'What year will they be in next year?', ad: 'gw-ad-10', trap: '' })
     expect(buildStepNote({ visit: 'abc', step: 1, steps: 5, event: 'view', question: 'situation', questionText: 'q' })).not.toHaveProperty('ad')
   })
 
@@ -111,5 +111,19 @@ describe('step counts for Desk', () => {
 
   it('gives each page view its own id', () => {
     expect(newVisitId()).not.toBe(newVisitId())
+  })
+})
+
+describe('the version of a set of questions', () => {
+  const qs = [{ id: 'year', q: 'What year?' }, { id: 'goal', q: 'What would help?' }, { id: 'contact', q: 'Where should we call you?' }]
+  it('is the same for the same questions, and short enough for Desk', () => {
+    expect(questionsVersion(qs)).toBe(questionsVersion(qs.map((q) => ({ ...q }))))
+    expect(questionsVersion(qs)).toMatch(/^[0-9a-f]{16}$/)
+  })
+  it('changes by itself when words, order or number change', () => {
+    const v = questionsVersion(qs)
+    expect(questionsVersion([{ ...qs[0], q: 'Which year?' }, qs[1], qs[2]])).not.toBe(v)
+    expect(questionsVersion([qs[1], qs[0], qs[2]])).not.toBe(v)
+    expect(questionsVersion(qs.slice(1))).not.toBe(v)
   })
 })
