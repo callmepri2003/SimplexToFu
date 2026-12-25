@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildDeskEnquiry, DESK_TIMEOUT_MS, DESK_URL, leadReceived, sendToDesk } from './desk'
+import { buildDeskEnquiry, buildLandingEnquiry, buildStepNote, DESK_TIMEOUT_MS, DESK_URL, isLiveSite, leadReceived, newVisitId, sendStep, sendToDesk } from './desk'
 
 const attribution = { channel: 'Google', channel_detail: 'Google Business Profile' }
 const answer = (status, body) => new Response(JSON.stringify(body), { status })
@@ -62,5 +62,54 @@ describe('leadReceived', () => {
   })
   it('is an error only when neither has it', async () => {
     await expect(leadReceived(Promise.reject(new Error('down')), Promise.resolve(false))).resolves.toBe(false)
+  })
+})
+
+describe('a landing page form, told to Desk as words', () => {
+  const questions = [
+    { question: 'Which one sounds most like your child?', answer: 'Falling a bit behind in class' },
+    { question: 'What year will they be in next year?', answer: 'Year 5 or 6' },
+  ]
+
+  it('sends only name, phone and each question with its answer: no year or concern of its own', () => {
+    const e = buildLandingEnquiry({ formName: 'Next year maths', name: 'Nadia', phone: '0412 999 888', questions, location: 'next-year', attribution, visit: 'abc' })
+    expect(e).toEqual({
+      form: 'landing', formName: 'Next year maths', name: 'Nadia', phone: '0412 999 888', questions,
+      channel: 'Google', channelDetail: 'Google Business Profile', firstChannelDetail: '',
+      page: '/', place: 'next-year', trap: '', visit: 'abc',
+    })
+  })
+
+  it('keeps within Desk’s limits, so a reworded question never costs a lead', () => {
+    const many = Array.from({ length: 25 }, () => ({ question: 'q'.repeat(90), answer: 'a'.repeat(900) }))
+    const e = buildLandingEnquiry({ formName: 'f'.repeat(90), name: 'N', phone: '1', questions: many, location: 'x', attribution })
+    expect(e.questions).toHaveLength(20)
+    expect([e.questions[0].question.length, e.questions[0].answer.length, e.formName.length]).toEqual([60, 500, 60])
+    expect(e).not.toHaveProperty('visit')
+  })
+})
+
+describe('step counts for Desk', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('carries counts only: which step, of how many, shown or answered, never what was picked', () => {
+    const n = buildStepNote({ visit: 'abc', step: 2, steps: 5, event: 'answer', question: 'year', questionText: 'What year will they be in next year?', ad: 'gw-ad-10' })
+    expect(n).toEqual({ page: '/', visit: 'abc', step: 2, steps: 5, event: 'answer', question: 'year', questionText: 'What year will they be in next year?', ad: 'gw-ad-10', trap: '' })
+    expect(buildStepNote({ visit: 'abc', step: 1, steps: 5, event: 'view', question: 'situation', questionText: 'q' })).not.toHaveProperty('ad')
+  })
+
+  it('is only sent from the live site, so local runs, previews and tests count nothing', () => {
+    expect(isLiveSite('www.simplextuition.com.au')).toBe(true)
+    expect(isLiveSite('simplextuition.com.au')).toBe(true)
+    expect(isLiveSite('localhost')).toBe(false)
+    expect(isLiveSite('simplex-tuition-web-git-x.vercel.app')).toBe(false)
+    const beacon = vi.fn(() => true)
+    vi.stubGlobal('navigator', { sendBeacon: beacon })
+    sendStep({ step: 1 })
+    expect(beacon).not.toHaveBeenCalled()
+  })
+
+  it('gives each page view its own id', () => {
+    expect(newVisitId()).not.toBe(newVisitId())
   })
 })

@@ -1,0 +1,72 @@
+/* The "next year's maths" landing page (/next-year-maths). Builds on groundwork.css (the card,
+   progress bar, back link) and adds the tap-to-answer options. Tokens only, no hex. */
+
+/* ── One step: headline beside the form on a laptop, above it on a phone ─── */
+.ny-hero { padding-top: clamp(24px, 4vw, 56px); padding-bottom: clamp(40px, 6vw, 80px); }
+.ny-hero-wrap { display: grid; grid-template-columns: 1fr minmax(0, 500px); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.ny-hero h1 { font-size: clamp(32px, 3.3vw, 46px); margin-top: 10px; text-wrap: pretty; }
+.ny-hero .hero-sub { color: var(--ink-2); font-size: clamp(18px, 1.7vw, 20px); margin-top: 18px; max-width: 46ch; }
+.ny-stars { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.ny-stars svg { height: 18px; width: auto; }
+.ny-card { max-width: 500px; justify-self: end; }
+
+/* ── The options: whole-width rows, easy to hit with a thumb ─────────────── */
+.ny-options { display: grid; gap: 10px; }
+.ny-option {
+  min-height: 60px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); cursor: pointer;
+  padding: 12px 16px; text-align: left; font-size: 17px; font-weight: 600; line-height: 1.3;
+}
+.ny-option svg { width: 18px; height: 18px; flex: none; color: var(--ink-2); }
+.ny-option:hover { border-color: var(--ink); }
+.ny-option:hover svg { color: var(--ink); }
+.ny-option.on { background: var(--hl); border-color: var(--ink); }
+.ny-back { align-self: flex-start; }
+.ny-card .btn-block { margin-top: 4px; }
+
+/* ── Done ───────────────────────────────────────────────────────────────── */
+.ny-done { align-items: flex-start; gap: 14px; }
+.ny-done p { color: var(--ink-2); }
+.ny-done-tick { width: 48px; height: 48px; border-radius: 50%; background: var(--success); color: var(--inverse); display: grid; place-items: center; }
+.ny-done-tick svg { width: 24px; height: 24px; }
+
+/* ── The video (placeholder until it is filmed) ────────────────────────── */
+.ny-vsl { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+.ny-vsl-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-lg); background: var(--ink); box-shadow: var(--shadow); }
+.ny-vsl-placeholder { position: relative; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--ink) 0%, color-mix(in srgb, var(--ink) 80%, var(--kraft)) 100%); }
+.ny-play { transform: translate(-50%, -50%); background: var(--hl); color: var(--ink); }
+.ny-play:hover { background: var(--hl-dark); }
+.ny-vsl-soon { position: absolute; left: 16px; bottom: 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kraft); }
+.ny-vsl figcaption { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 15px; }
+.ny-vsl figcaption span { color: var(--ink-2); }
+
+/* ── How it works ───────────────────────────────────────────────────────── */
+.ny-how { background: var(--panel); border-block: 1px solid var(--line); }
+.ny-margin { margin: 28px 0 0; text-align: left; }
+/* Reviews sits straight under the hero, on the page ground; the photos follow on --bg too, so
+   the reused sections keep the site's alternating rhythm with How it works between them. */
+.ny .reviews { background: var(--bg); }
+
+/* ── Back to the form ───────────────────────────────────────────────────── */
+.ny-final-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; max-width: 720px; }
+.ny-final h2 { font-size: clamp(32px, 4.4vw, 48px); }
+.ny-final-wrap > p { font-size: 19px; color: var(--kraft-soft); }
+.ny-final-btn { margin-top: 10px; background: var(--hl); color: var(--ink); }
+.ny-final-btn:hover { background: var(--hl-dark); }
+.ny-final .ny-final-note { font-size: 15px; color: var(--kraft); }
+
+/* ── Phone ──────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .ny-hero { padding-top: 18px; }
+  .ny-hero-wrap { grid-template-columns: 1fr; gap: 20px; }
+  .ny-hero .eyebrow { font-size: 13px; }
+  .ny-hero h1 { font-size: clamp(28px, 8vw, 36px); margin-top: 6px; }
+  .ny-hero .hero-sub { font-size: 17px; margin-top: 10px; max-width: none; }
+  .ny-stars { margin-top: 12px; font-size: 14px; }
+  .ny-card { justify-self: stretch; max-width: none; padding: 20px 16px; gap: 18px; }
+  .ny-card .gw-q { font-size: 22px; }
+  .ny-option { min-height: 56px; font-size: 16px; }
+  .ny-vsl { margin-top: 16px; }
+  .ny-final-btn { width: 100%; }
+}
