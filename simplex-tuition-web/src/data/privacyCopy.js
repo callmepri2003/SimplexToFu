@@ -17,7 +17,7 @@ export const PRIVACY = {
         'What you give us in a form on this website or in one of our forms on Facebook or Instagram: your name, phone number, email, suburb, your child’s name and school year, and anything you tell us about how school is going.',
         'What you tell us on the phone, by text, on WhatsApp or by email. Calls to and from our office number may be recorded and written out as text so we have an accurate record. Tell us at the start of a call if you would rather it was not recorded.',
         'Once lessons start: lesson dates and attendance, your tutor’s notes on what was covered, results of any diagnostic, and a record of what was billed and paid.',
-        'How you found us: the ad or link you came from and the pages you looked at on this website.',
+        'How you found us: the ad or link you came from, the pages you looked at on this website, and which questions in a form you answered.',
       ],
     },
     {

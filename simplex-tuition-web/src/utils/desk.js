@@ -35,6 +35,70 @@ export function buildDeskEnquiry({ form, name, phone, email, year, concern, stuc
   }
 }
 
+// A landing page's own form (e.g. /next-year-maths). Desk knows nothing about its questions: each one
+// travels as words, so the page can add, drop, reorder or reword them with no change to Desk.
+// Desk's limits: a question's words ≤ 60 (longer is refused, so they are clipped), an answer ≤ 500,
+// at most 20 questions, formName ≤ 60.
+export function buildLandingEnquiry({ formName, name, phone, questions, location, attribution, visit }) {
+  return {
+    form: 'landing',
+    formName: clip(formName, 60),
+    name: clip(name, 120),
+    phone: clip(phone, 40),
+    questions: questions.slice(0, 20).map((q) => ({ question: clip(q.question, 60), answer: clip(q.answer, 500) })),
+    channel: clip(attribution.channel, 40),
+    channelDetail: clip(attribution.channel_detail),
+    firstChannelDetail: clip(attribution.first_channel_detail),
+    page: clip(window.location.pathname),
+    place: clip(location, 60),
+    trap: '',
+    ...(visit ? { visit: clip(visit, 60) } : {}),
+  }
+}
+
+// How far visitors get through a landing page's questions, for Desk's Analytics. Counts only:
+// no answer, no name, no number. `visit` is a random id for this one page view, kept in memory only.
+// Fire-and-forget: never awaited, never throws. Sent only from the live site (Desk takes nothing
+// else), so local runs, previews and tests add nothing.
+export const DESK_STEPS_URL = 'https://desk.simplextuition.com.au/api/v1/site/steps'
+
+export function buildStepNote({ visit, step, steps, event, question, questionText, ad }) {
+  return {
+    page: clip(window.location.pathname),
+    visit: clip(visit, 60),
+    step,
+    steps,
+    event,
+    question: clip(question, 60),
+    questionText: clip(questionText),
+    ...(ad ? { ad: clip(ad, 100) } : {}),
+    trap: '',
+  }
+}
+
+export const isLiveSite = (host = window.location.hostname) => /(^|\.)simplextuition\.com\.au$/.test(host)
+
+export function sendStep(note) {
+  if (!isLiveSite()) return
+  try {
+    const body = JSON.stringify(note)
+    const queued = navigator.sendBeacon?.(DESK_STEPS_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))
+    if (!queued) {
+      fetch(DESK_STEPS_URL, { method: 'POST', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {})
+    }
+  } catch {
+    // Counting is best-effort: it must never get in the parent's way.
+  }
+}
+
+// A random id for one page view. Not stored anywhere.
+export function newVisitId() {
+  try {
+    if (crypto.randomUUID) return crypto.randomUUID()
+  } catch { /* older browsers */ }
+  return `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 // True only when Desk says it has the form. Never throws, and never takes longer than the timeout.
 // Plain text, so the browser sends it at once instead of asking Desk for permission first; keepalive,
 // so it still arrives if the parent leaves the page.
