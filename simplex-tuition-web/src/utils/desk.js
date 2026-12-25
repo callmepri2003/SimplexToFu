@@ -59,7 +59,7 @@ export function buildLandingEnquiry({ formName, name, phone, questions, location
 // How far visitors get through a landing page's questions, for Desk's Analytics. Counts only:
 // no answer, no name, no number. `visit` is a random id for this one page view, kept in memory only.
 // Fire-and-forget: never awaited, never throws. Sent only from the live site (Desk takes nothing
-// else), so local runs, previews and tests add nothing.
+// else), so local runs, previews and tests add nothing; and only for visits from an ad (see sendStep).
 export const DESK_STEPS_URL = 'https://desk.simplextuition.com.au/api/v1/site/steps'
 
 export function buildStepNote({ visit, version, step, steps, event, question, questionText, ad }) {
@@ -95,9 +95,18 @@ export function questionsVersion(steps) {
 
 export const isLiveSite = (host = window.location.hostname) => /(^|\.)simplextuition\.com\.au$/.test(host)
 
-export function sendStep(note) {
-  if (!isLiveSite()) return
+// Automated visitors: Meta's ad reviewer, search engines, link previews, headless browsers. They
+// open the page (Meta's even follows the ad's own link) and would be counted as visits.
+const ROBOT = /bot|crawler|spider|preview|headless|facebookexternalhit|meta-externalagent/i
+export const isRobot = (nav = navigator) => Boolean(nav?.webdriver) || ROBOT.test(nav?.userAgent ?? '')
+
+// A visit is counted only when it arrived through an ad link (the note carries the ad's code,
+// utm_content) and is not a robot. So our own visits, tests and strays add nothing to Desk's counts.
+export function sendStep(note, host) {
+  if (!isLiveSite(host)) return
+  if (!note?.ad) return
   try {
+    if (isRobot()) return
     const body = JSON.stringify(note)
     const queued = navigator.sendBeacon?.(DESK_STEPS_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))
     if (!queued) {
