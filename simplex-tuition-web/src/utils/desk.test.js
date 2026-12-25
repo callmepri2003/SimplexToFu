@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildDeskEnquiry, buildLandingEnquiry, buildStepNote, DESK_TIMEOUT_MS, DESK_URL, isLiveSite, leadReceived, newVisitId, questionsVersion, sendStep, sendToDesk } from './desk'
+import { buildDeskEnquiry, buildLandingEnquiry, buildStepNote, DESK_TIMEOUT_MS, DESK_URL, isLiveSite, isRobot, leadReceived, newVisitId, questionsVersion, sendStep, sendToDesk } from './desk'
 
 const attribution = { channel: 'Google', channel_detail: 'Google Business Profile' }
 const answer = (status, body) => new Response(JSON.stringify(body), { status })
@@ -106,6 +106,29 @@ describe('step counts for Desk', () => {
     const beacon = vi.fn(() => true)
     vi.stubGlobal('navigator', { sendBeacon: beacon })
     sendStep({ step: 1 })
+    expect(beacon).not.toHaveBeenCalled()
+  })
+
+  it('counts a visit only when it arrived through an ad link, so our own visits and strays add nothing', () => {
+    const beacon = vi.fn(() => true)
+    vi.stubGlobal('navigator', { sendBeacon: beacon, userAgent: 'Mozilla/5.0 (iPhone)' })
+    sendStep({ step: 1 }, 'simplextuition.com.au')
+    sendStep({ step: 1, ad: '' }, 'simplextuition.com.au')
+    expect(beacon).not.toHaveBeenCalled()
+    sendStep({ step: 1, ad: 'gw-ad-13' }, 'simplextuition.com.au')
+    expect(beacon).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts no robot, even one that followed an ad link', () => {
+    for (const ua of ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'Facebot', 'meta-externalagent/1.1', 'Mozilla/5.0 (compatible; Googlebot/2.1)', 'Mozilla/5.0 (compatible; bingbot/2.0)', 'Mozilla/5.0 HeadlessChrome/120', 'Slackbot-LinkExpanding 1.0', 'SomeCrawler', 'a spider', 'WhatsApp/2 preview']) {
+      expect(isRobot({ userAgent: ua }), ua).toBe(true)
+    }
+    expect(isRobot({ userAgent: 'Mozilla/5.0 (iPhone)', webdriver: true })).toBe(true)
+    expect(isRobot({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 [FBAN/FBIOS;FBAV/440.0]' })).toBe(false)
+    expect(isRobot({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Instagram 300.0' })).toBe(false)
+    const beacon = vi.fn(() => true)
+    vi.stubGlobal('navigator', { sendBeacon: beacon, userAgent: 'facebookexternalhit/1.1' })
+    sendStep({ step: 1, ad: 'gw-ad-13' }, 'simplextuition.com.au')
     expect(beacon).not.toHaveBeenCalled()
   })
 
