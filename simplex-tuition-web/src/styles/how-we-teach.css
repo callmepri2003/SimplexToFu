@@ -1,45 +1,63 @@
-/* The "how we teach" landing page (/how-we-teach). Builds on groundwork.css (the card, back link)
-   and next-year.css (the tap-to-answer options, the done card, the final band). Tokens only, no hex.
-   One narrow column: the headline, then the card. Nothing beside it, on any screen. */
+/* The "how we teach" landing page (/how-we-teach). Tokens only, no hex. Borrows the done tick and
+   the final band from next-year.css.
+   Laptop: a large headline and sub-headline across the top; under them the email form on the
+   left and the video of the four steps on the right. Phone: headline, video, form, with one
+   button at the bottom of the screen until the form is reached. */
 
-.hwt-hero { padding-top: clamp(16px, 2.4vw, 36px); padding-bottom: clamp(28px, 4vw, 56px); }
-.hwt-wrap { display: flex; flex-direction: column; align-items: stretch; max-width: 600px; }
-.hwt-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.hwt-stars { display: inline-flex; align-items: center; gap: 6px; }
-.hwt-stars svg { height: 14px; width: auto; }
-.hwt-hero h1 { font-size: clamp(30px, 8vw, 44px); margin-top: 8px; text-wrap: balance; }
-.hwt-card { margin-top: clamp(14px, 2vw, 22px); max-width: none; gap: 16px; scroll-margin-top: 84px; }
-.hwt-hero { scroll-margin-top: 84px; }
-.hwt-card [data-heading]:focus { outline: none; }
+.hwt-hero { padding-block: clamp(20px, 3.4vw, 56px) clamp(40px, 6vw, 88px); }
 
-/* ── The four steps: a box each, the step as its heading, the how in dot points ── */
-.hwt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.hwt-box { background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 14px 14px; }
-.hwt-box-h { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: center; font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; margin: 0; }
-.hwt-num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; }
-.hwt-points { list-style: disc; margin: 10px 0 0; padding: 0 0 0 22px; display: grid; gap: 7px; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
-.hwt-points li::marker { color: var(--ink); }
-.hwt-offer { font-size: 19px; font-weight: 800; margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--hl); border: 1.5px solid var(--ink); }
-/* The one button stays in reach while she reads: stuck to the bottom of the screen until the
-   card's end comes up, where it rests. CSS only, so it works before the page's code arrives. */
-.hwt-ask { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; margin: 0 -16px -18px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: 1px solid var(--line); border-radius: 0 0 var(--r-lg) var(--r-lg); }
-.hwt-start { min-height: 56px; }
-.hwt-next { font-size: 15px; color: var(--ink-2); text-align: center; margin: 0; }
+/* ── Across the top ────────────────────────────────────────────────────── */
+.hwt-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hwt-eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; }
+.hwt-eyebrow svg { height: 14px; width: auto; }
+.hwt-hero h1 { font-size: clamp(34px, 4.8vw, 62px); margin-top: 14px; max-width: 20ch; text-wrap: balance; }
+.hwt-sub { font-size: clamp(18px, 1.9vw, 24px); line-height: 1.45; color: var(--ink-2); margin-top: 18px; max-width: 46ch; text-wrap: balance; }
 
-/* ── The questions ─────────────────────────────────────────────────────── */
-.hwt-where { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
-.hwt-back { align-self: flex-start; display: inline-flex; align-items: center; text-decoration: none; }
-.hwt-tel { font-weight: 800; color: var(--ink); white-space: nowrap; }
-/* Room for the keyboard: the button under the fields can always be scrolled into view. */
-.hwt-card form { scroll-margin-block: 16px; }
+/* ── Form on the left, video on the right ──────────────────────────────── */
+.hwt-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "form media"; gap: clamp(28px, 4vw, 56px); align-items: start; margin-top: clamp(28px, 4vw, 52px); }
+.hwt-form-col { grid-area: form; }
+.hwt-media { grid-area: media; }
 
+.hwt-vsl { margin: 0; }
+.hwt-vsl-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-lg); background: var(--ink); box-shadow: var(--shadow); }
+
+/* Until the video is filmed: the four steps in writing, in its place. */
+.hwt-steps { display: grid; gap: 0; background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 8px clamp(18px, 2.4vw, 28px); }
+.hwt-steps li { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; align-items: center; padding: 18px 0; }
+.hwt-steps li + li { border-top: 1px solid var(--line); }
+.hwt-steps h2 { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.25; }
+.hwt-steps p { font-size: 16.5px; line-height: 1.45; color: var(--ink-2); margin-top: 5px; }
+.hwt-num { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--hl); border: 2px solid var(--ink); font-family: var(--ff-note); font-size: 30px; line-height: 1; transform: rotate(-4deg); }
+
+/* ── The one ask: an email address ─────────────────────────────────────── */
+.hwt-ask { background: var(--ink); color: var(--inverse); border-radius: var(--r-lg); padding: clamp(22px, 2.6vw, 32px); box-shadow: var(--shadow); display: grid; gap: 14px; scroll-margin-top: 96px; }
+.hwt-ask h2 { font-size: clamp(24px, 2.4vw, 30px); color: var(--inverse); }
+.hwt-ask h2:focus { outline: none; }
+.hwt-ask-body { font-size: 17px; line-height: 1.45; color: var(--kraft-soft); }
+.hwt-ask .field { margin: 4px 0 0; }
+.hwt-ask .field label { color: var(--inverse); }
+.hwt-ask .field input { min-height: 54px; font-size: 18px; background: var(--panel); color: var(--ink); }
+.hwt-ask .btn-primary { background: var(--hl); color: var(--ink); min-height: 56px; }
+.hwt-ask .btn-primary:hover { background: var(--hl-dark); }
+.hwt-ask .form-error { color: var(--hl); margin: 0; }
+.hwt-ask-foot { font-size: 16px; font-weight: 700; text-align: center; }
+.hwt-ask-trust { font-size: 14px; color: var(--kraft); text-align: center; margin-top: -8px; }
+.hwt-done p { color: var(--kraft-soft); font-size: 17px; line-height: 1.45; }
+.hwt-tel { font-weight: 800; color: var(--hl); white-space: nowrap; }
+
+.hwt-bar { display: none; }
+
+/* ── Phone: headline, video, form ──────────────────────────────────────── */
 @media (max-width: 900px) {
-  .hwt-hero { padding-top: 14px; }
-  .hwt-eyebrow { font-size: 13px; }
-  .hwt-card { padding: 18px 16px; }
-  .hwt-card .gw-q { font-size: 22px; }
-  .hwt-box-h { font-size: 18px; }
-}
-@media (min-width: 901px) {
-  .hwt-ask { margin: 0 calc(-1 * clamp(22px, 3.5vw, 32px)) calc(-1 * clamp(22px, 3.5vw, 32px)); padding-inline: clamp(22px, 3.5vw, 32px); }
+  .hwt-hero { padding-top: 16px; }
+  .hwt-head { align-items: flex-start; text-align: left; }
+  .hwt-eyebrow { justify-content: flex-start; font-size: 13px; }
+  .hwt-hero h1 { font-size: clamp(30px, 8.6vw, 40px); margin-top: 8px; max-width: none; }
+  .hwt-sub { font-size: 17px; margin-top: 12px; max-width: none; text-wrap: pretty; }
+  .hwt-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "form"; gap: 20px; margin-top: 20px; }
+  .hwt-steps li { grid-template-columns: 36px 1fr; column-gap: 14px; padding: 14px 0; }
+  .hwt-num { width: 36px; height: 36px; font-size: 27px; }
+  .hwt-bar { display: block; position: sticky; bottom: 0; z-index: 3; margin: 16px -20px 0; padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-top: 1px solid var(--line); }
+  .hwt-bar .btn { min-height: 56px; white-space: normal; }
+  .hwt-bar.gone { visibility: hidden; }
 }

@@ -183,9 +183,9 @@ export function nextYearSeo() {
 // Where the cold "See how we teach" Facebook ad lands. Paid traffic only, so not for search.
 export function howWeTeachSeo() {
   return {
-    title: 'Our 4 Steps for Teaching Maths | Simplex Tuition, Austral',
+    title: 'The 4 Steps We Use to Teach Maths | Simplex Tuition, Austral',
     description: 'How Simplex Tuition teaches maths, in four steps: we check the skills from earlier years, find the few that are missing, and teach those first. One-on-one in Austral. The first lesson is free.',
-    ogTitle: 'Our 4 steps for teaching maths.',
+    ogTitle: 'The 4 steps we use to teach the maths your child missed.',
     robots: NOINDEX,
   }
 }
