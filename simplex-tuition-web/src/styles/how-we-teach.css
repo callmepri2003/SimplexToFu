@@ -1,0 +1,35 @@
+/* The "how we teach" landing page (/how-we-teach). Builds on groundwork.css (the card, back link)
+   and next-year.css (the tap-to-answer options, the done card, the final band). Tokens only, no hex.
+   One narrow column: the headline, then the card. Nothing beside it, on any screen. */
+
+.hwt-hero { padding-top: clamp(16px, 2.4vw, 36px); padding-bottom: clamp(28px, 4vw, 56px); }
+.hwt-wrap { display: flex; flex-direction: column; align-items: stretch; max-width: 600px; }
+.hwt-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.hwt-stars { display: inline-flex; align-items: center; gap: 6px; }
+.hwt-stars svg { height: 14px; width: auto; }
+.hwt-hero h1 { font-size: clamp(30px, 8vw, 44px); margin-top: 8px; text-wrap: balance; }
+.hwt-card { margin-top: clamp(14px, 2vw, 22px); max-width: none; gap: 16px; }
+.hwt-card [data-heading]:focus { outline: none; }
+
+/* ── The four steps: one short line each, numbered, all on the first screen ── */
+.hwt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hwt-steps li { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: center; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.hwt-num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; }
+.hwt-offer { font-size: 19px; font-weight: 800; margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--hl); border: 1.5px solid var(--ink); }
+.hwt-start { min-height: 56px; }
+.hwt-next { font-size: 15px; color: var(--ink-2); text-align: center; margin: -6px 0 0; }
+
+/* ── The questions ─────────────────────────────────────────────────────── */
+.hwt-where { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+.hwt-back { align-self: flex-start; display: inline-flex; align-items: center; text-decoration: none; }
+.hwt-tel { font-weight: 800; color: var(--ink); white-space: nowrap; }
+/* Room for the keyboard: the button under the fields can always be scrolled into view. */
+.hwt-card form { scroll-margin-block: 16px; }
+
+@media (max-width: 900px) {
+  .hwt-hero { padding-top: 14px; }
+  .hwt-eyebrow { font-size: 13px; }
+  .hwt-card { padding: 18px 16px; }
+  .hwt-card .gw-q { font-size: 22px; }
+  .hwt-steps li { font-size: 17px; }
+}

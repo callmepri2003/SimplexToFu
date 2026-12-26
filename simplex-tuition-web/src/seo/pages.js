@@ -5,6 +5,7 @@ import { GROUNDWORK, GROUNDWORK_PATH } from '../data/groundworkCopy'
 import { WHAT_HAPPENS_NEXT_PATH } from '../data/whatHappensNextCopy'
 import { PRIVACY_PATH } from '../data/privacyCopy'
 import { NEXT_YEAR_PATH } from '../data/nextYearCopy'
+import { HOW_WE_TEACH_PATH } from '../data/howWeTeachCopy'
 
 // Per-page <head> data as plain functions, so the same values feed useSeo in
 // the browser and the build-time prerender (scripts/prerender.js). Crawlers
@@ -179,6 +180,16 @@ export function nextYearSeo() {
   }
 }
 
+// Where the cold "See how we teach" Facebook ad lands. Paid traffic only, so not for search.
+export function howWeTeachSeo() {
+  return {
+    title: 'Our 4 Steps for Teaching Maths | Simplex Tuition, Austral',
+    description: 'How Simplex Tuition teaches maths, in four steps: we check the skills from earlier years, find the few that are missing, and teach those first. One-on-one in Austral. The first lesson is free.',
+    ogTitle: 'Our 4 steps for teaching maths.',
+    robots: NOINDEX,
+  }
+}
+
 export function thankYouSeo() {
   return {
     title: 'Thanks — we’ll call you within 24 hours | Simplex Tuition',
@@ -198,7 +209,7 @@ export function notFoundSeo() {
 // Every path the build writes to static HTML, and the subset worth indexing.
 export const INDEXABLE_PATHS = ['/', '/tutoring', ...locations.map((l) => `/tutoring/${l.slug}`), MAP_PATH, GROUNDWORK_PATH]
 // The map page is prerendered (every route needs its own file on Vercel) but not indexed.
-export const PRERENDER_PATHS = [...INDEXABLE_PATHS, CHAIN_PATH, '/thank-you', WHAT_HAPPENS_NEXT_PATH, PRIVACY_PATH, NEXT_YEAR_PATH]
+export const PRERENDER_PATHS = [...INDEXABLE_PATHS, CHAIN_PATH, '/thank-you', WHAT_HAPPENS_NEXT_PATH, PRIVACY_PATH, NEXT_YEAR_PATH, HOW_WE_TEACH_PATH]
 
 export function seoForPath(path) {
   if (path === '/') return homeSeo()
@@ -210,6 +221,7 @@ export function seoForPath(path) {
   if (path === WHAT_HAPPENS_NEXT_PATH) return whatHappensNextSeo()
   if (path === PRIVACY_PATH) return privacySeo()
   if (path === NEXT_YEAR_PATH) return nextYearSeo()
+  if (path === HOW_WE_TEACH_PATH) return howWeTeachSeo()
   const suburb = path.match(/^\/tutoring\/([^/]+)$/)
   const loc = suburb && getLocation(suburb[1])
   return loc ? locationSeo(loc) : notFoundSeo()
