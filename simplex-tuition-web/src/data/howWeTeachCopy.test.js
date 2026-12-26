@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { HOW_WE_TEACH, HOW_WE_TEACH_PATH } from './howWeTeachCopy'
+import { HOW_WE_TEACH, HOW_WE_TEACH_PATH, SKILLS } from './howWeTeachCopy'
 
 // The same rules the other copy files are held to (WEBSITE_GUIDELINES §7, §9).
 const BANNED = [/\belite\b/i, /excellence/i, /unlock/i, /potential/i, /guarantee/i, /struggling students/i]
@@ -29,6 +29,26 @@ describe('how we teach copy', () => {
     expect(`${HOW_WE_TEACH.steps.h1.join('')}`).toMatch(/4 steps/)
     expect(HOW_WE_TEACH.steps.offer).toMatch(/first lesson is free/i)
     expect(HOW_WE_TEACH.steps.cta).toMatch(/free first lesson/i)
+  })
+
+  it('fleshes out every step: a box with a title and two to four dot points, each a full sentence', () => {
+    HOW_WE_TEACH.steps.list.forEach((step) => {
+      expect(step.title).toMatch(/\.$/)
+      expect(step.points.length, step.title).toBeGreaterThanOrEqual(2)
+      expect(step.points.length, step.title).toBeLessThanOrEqual(4)
+      step.points.forEach((p) => expect(p, p).toMatch(/\.$/))
+    })
+  })
+
+  it('says the mechanism outright: the counted skills map, following it back, and the first lesson on a tablet', async () => {
+    const { default: chain } = await import('./skillsChain.json')
+    expect(SKILLS).toBe(chain.skills.length)
+    const all = HOW_WE_TEACH.steps.list.flatMap((s) => s.points).join(' ')
+    expect(all).toContain(`${chain.skills.length} small skills`)
+    expect(all).toMatch(/follow the map back/)
+    expect(all).toMatch(/one hour/)
+    expect(all).toMatch(/tablet/)
+    expect(all).toMatch(/Green is a skill your child has/)
   })
 
   it('says before each tap what the next screen asks for', () => {

@@ -4,10 +4,13 @@ const PAGE = '/how-we-teach'
 describe('How we teach landing — a parent who tapped "See details" on the ad a moment ago', MOBILE, () => {
   beforeEach(() => cy.visit(PAGE))
 
-  it('shows all four steps, the free lesson and the one button on the first screen, with no sideways scroll', () => {
+  it('shows four fleshed-out steps, the free lesson, and keeps the one button on the first screen, with no sideways scroll', () => {
     cy.get('[data-cy="hero-headline"]').should('be.visible').and('contain', '4 steps')
-    cy.get('[data-cy="hwt-steps"] li').should('have.length', 4)
+    cy.get('[data-cy="hwt-steps"] > li').should('have.length', 4)
+    cy.get('[data-cy="hwt-steps"] > li').each(($box) => cy.wrap($box).find('ul li').its('length').should('be.gte', 2))
+    cy.get('[data-cy="hwt-steps"]').should('contain', '142 small skills').and('contain', 'follow the map back')
     cy.get('[data-cy="hwt-offer"]').should('contain', 'first lesson is free')
+    cy.get('[data-cy="hwt-start"]').should('contain', 'free first lesson')
     cy.get('[data-cy="hwt-start"]').should('be.visible').then(($b) => {
       expect($b[0].getBoundingClientRect().bottom, 'the button is in the first screen').to.be.at.most(844)
     })
@@ -73,6 +76,28 @@ describe('How we teach landing — a parent who tapped "See details" on the ad a
     cy.get('[data-cy="hwt-step-contact"]').should('exist')
     cy.contains('a', 'Back').click()
     cy.get('[data-cy="hwt-year-9-10"]').should('have.attr', 'aria-pressed', 'true')
+  })
+
+  it('the button at the bottom of the page brings her back to the card as she left it', () => {
+    cy.get('[data-cy="hwt-start"]').click()
+    cy.get('[data-cy="hwt-year-3-4"]').click()
+    cy.get('[data-cy="hwt-step-contact"]').should('exist')
+    cy.get('[data-cy="hwt-final-cta"]').scrollIntoView().click()
+    cy.get('[data-cy="hwt-step-contact"]').should('be.visible')
+    cy.location('hash').should('eq', '#call')
+  })
+
+  it('a reload after sending shows the thanks again, never an empty form to send twice', () => {
+    cy.stubFormspreeSuccess()
+    cy.get('[data-cy="hwt-start"]').click()
+    cy.get('[data-cy="hwt-year-5-6"]').click()
+    cy.get('[data-cy="hwt-name"]').type('Nadia Haddad')
+    cy.get('[data-cy="hwt-phone"]').type('0412 345 678')
+    cy.get('[data-cy="hwt-submit"]').click()
+    cy.get('[data-cy="hwt-done"]').should('contain', 'Thanks, Nadia.')
+    cy.reload()
+    cy.get('[data-cy="hwt-done"]').should('contain', 'Thanks, Nadia.')
+    cy.get('[data-cy="hwt-step-contact"]').should('not.exist')
   })
 
   it('does not open the keyboard by itself on the name and number screen', () => {

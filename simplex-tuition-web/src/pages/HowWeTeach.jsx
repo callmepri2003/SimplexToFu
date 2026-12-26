@@ -23,6 +23,13 @@ const FAQ_ITEMS = COPY.faqQuestions.map((q) => FAQS.find((f) => f.q === q)).filt
 // and it ends by sending her back up to the card. One ask, no price.
 export default function HowWeTeach() {
   useSeo(SEO)
+  // Back up to the card without changing the address: the address holds the card's screen, and a
+  // parent part-way through must find it as she left it.
+  const toCard = (e) => {
+    e.preventDefault()
+    trackEvent('cta_clicked', { location: 'how-we-teach-final' })
+    document.getElementById('book')?.scrollIntoView({ block: 'start' })
+  }
 
   return (
     <>
@@ -45,7 +52,7 @@ export default function HowWeTeach() {
           <div className="wrap ny-final-wrap">
             <h2>{COPY.final.h2}</h2>
             <p>{COPY.final.body}</p>
-            <a className="btn btn-primary ny-final-btn" href="#book" onClick={() => trackEvent('cta_clicked', { location: 'how-we-teach-final' })} data-cy="hwt-final-cta">{COPY.final.cta} <ArrowRight /></a>
+            <a className="btn btn-primary ny-final-btn" href="#book" onClick={toCard} data-cy="hwt-final-cta">{COPY.final.cta} <ArrowRight /></a>
             <p className="ny-final-note">{COPY.final.note}</p>
           </div>
         </section>

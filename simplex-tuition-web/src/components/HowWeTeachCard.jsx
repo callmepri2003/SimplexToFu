@@ -51,6 +51,7 @@ const onKept = (changed) => {
   return () => watchers.delete(changed)
 }
 const keptYear = () => kept().year || ''
+const keptDone = () => kept().done || ''
 const visitId = () => {
   if (!kept().visit) keep({ visit: newVisitId() })
   return kept().visit
@@ -70,11 +71,13 @@ export default function HowWeTeachCard({ location = 'how-we-teach' }) {
   // Before the page's code has run (the prerendered HTML), it is the first screen with no year.
   const screen = useSyncExternalStore(onHash, screenFromHash, () => 0)
   const year = useSyncExternalStore(onKept, keptYear, () => '')
+  // The first name of a parent whose form has arrived. Kept for the tab, so a reload shows the
+  // thanks again and never an empty form she might send twice.
+  const done = useSyncExternalStore(onKept, keptDone, () => '')
   const [contact, setContact] = useState({ name: '', phone: '' })
   const [gotcha, setGotcha] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
-  const [done, setDone] = useState(false)
   const noted = useRef(new Set())
   const card = useRef(null)
   const moved = useRef(false)
@@ -94,11 +97,12 @@ export default function HowWeTeachCard({ location = 'how-we-teach' }) {
   const shown = screen === 2 && !year ? 1 : screen
 
   useEffect(() => {
-    if (done) return
-    note(shown + 1, 'view')
-    // Past the first screen means its button was tapped, even if that was before the code loaded.
-    if (shown > 0) note(1, 'answer')
-    if (shown === 0 && !moved.current) return
+    if (!done) {
+      note(shown + 1, 'view')
+      // Past the first screen means its button was tapped, even if that was before the code loaded.
+      if (shown > 0) note(1, 'answer')
+    }
+    if (shown === 0 && !done && !moved.current) return
     moved.current = true
     const top = card.current?.getBoundingClientRect().top ?? 0
     if (top < 0 || top > window.innerHeight / 3) card.current?.scrollIntoView({ block: 'start' })
@@ -144,7 +148,7 @@ export default function HowWeTeachCard({ location = 'how-we-teach' }) {
       if (!(await leadReceived(formspree, desk))) throw new Error('Submission failed')
       if (!gotcha) sendToEnquiriesSheet(buildEnquiry({ form: { name: contact.name, phone: contact.phone, yearLevel: answer }, concern: '', location, attribution }))
       trackLead({ location, offer: 'how-we-teach', channel: attribution.channel, channel_detail: attribution.channel_detail })
-      setDone(true)
+      keep({ done: contact.name.trim().split(/\s+/)[0] || 'there' })
     } catch {
       trackEvent('form_error', { location })
       setError(F.error(PHONE_DISPLAY))
@@ -159,11 +163,10 @@ export default function HowWeTeachCard({ location = 'how-we-teach' }) {
   }
 
   if (done) {
-    const first = contact.name.trim().split(/\s+/)[0] || 'there'
     return (
       <div className="gw-book-card hwt-card ny-done" data-cy="hwt-done" role="status" ref={card}>
         <span className="ny-done-tick" aria-hidden="true"><Check /></span>
-        <h2 className="gw-q" data-heading tabIndex={-1}>{F.done.h(first)}</h2>
+        <h2 className="gw-q" data-heading tabIndex={-1}>{F.done.h(done)}</h2>
         <p>{F.done.body}</p>
         <p>{F.done.save} <a className="hwt-tel" href={`tel:${PHONE}`}>{PHONE_DISPLAY}</a></p>
       </div>
@@ -175,13 +178,21 @@ export default function HowWeTeachCard({ location = 'how-we-teach' }) {
       {shown === 0 && (
         <div className="gw-step hwt-first" data-cy="hwt-step-steps">
           <ol className="hwt-steps" data-cy="hwt-steps">
-            {S.list.map((line, i) => (
-              <li key={line}><span className="hwt-num" aria-hidden="true">{i + 1}</span><span>{line}</span></li>
+            {S.list.map((step, i) => (
+              <li key={step.title} className="hwt-box">
+                <h2 className="hwt-box-h"><span className="hwt-num" aria-hidden="true">{i + 1}</span><span>{step.title}</span></h2>
+                <ul className="hwt-points">
+                  {step.points.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+              </li>
             ))}
           </ol>
           <p className="hwt-offer" data-cy="hwt-offer">{S.offer}</p>
-          <a className="btn btn-primary btn-block hwt-start" href={`#${HASHES[1]}`} onClick={() => trackEvent('cta_clicked', { location })} data-cy="hwt-start">{S.cta} <ArrowRight /></a>
-          <p className="hwt-next" data-cy="hwt-next">{S.next}</p>
+          {/* Stays at the bottom of the screen while she reads the steps, then rests in its place. */}
+          <div className="hwt-ask">
+            <a className="btn btn-primary btn-block hwt-start" href={`#${HASHES[1]}`} onClick={() => trackEvent('cta_clicked', { location })} data-cy="hwt-start">{S.cta} <ArrowRight /></a>
+            <p className="hwt-next" data-cy="hwt-next">{S.next}</p>
+          </div>
         </div>
       )}
 
