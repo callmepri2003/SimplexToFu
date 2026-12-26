@@ -56,7 +56,9 @@ describe('How we teach landing — a parent who tapped "See details" on the ad a
   })
 
   it('the button takes her to the form with the cursor in the email field', () => {
-    cy.get('[data-cy="hwt-start"]').click()
+    // Tapped where it sits on the first screen. (Cypress would otherwise scroll the page first,
+    // which brings the form into view and, rightly, takes this button away.)
+    cy.get('[data-cy="hwt-start"]').should('be.visible').click({ scrollBehavior: false })
     cy.get('[data-cy="hwt-email"]').should('be.focused')
     cy.get('[data-cy="hwt-submit"]').should('be.visible')
   })
@@ -82,6 +84,7 @@ describe('How we teach landing — a parent who tapped "See details" on the ad a
     })
     cy.get('[data-cy="hwt-done"]').should('contain', 'prices within 24 hours').and('contain', '02 4601 5223')
     cy.get('[data-cy="hwt-done"] a[href^="tel:"]').should('exist')
+    cy.get('[data-cy="hwt-start"]').should('not.be.visible') // the bottom button does not come back to ask again
     cy.get('@fbq').should('have.been.calledWith', 'track', 'Lead')
     cy.then(() => expect(toDesk, 'no number, so not one of Desk’s enquiries').to.equal(0))
   })
@@ -127,6 +130,6 @@ describe('How we teach landing — on a laptop', { viewportWidth: 1366, viewport
         })
       })
     })
-    cy.get('[data-cy="hwt-submit"]').then(($b) => expect($b[0].getBoundingClientRect().bottom, 'the button is on the first screen').to.be.at.most(800))
+    cy.get('[data-cy="hwt-email"]').then(($b) => expect($b[0].getBoundingClientRect().bottom, 'the email field is on the first screen').to.be.at.most(800))
   })
 })

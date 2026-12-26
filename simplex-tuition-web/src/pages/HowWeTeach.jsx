@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import HowWeTeachForm from '../components/HowWeTeachForm'
@@ -55,9 +55,12 @@ export default function HowWeTeach() {
 
   // The phone's bottom button is for getting to the form. Once the form is on screen it has done
   // its job, and a second button with the same words under the form's own would only be noise.
+  // The form's column is watched, not the form: the form becomes the thanks card once sent, and
+  // the button must stay away then too.
   const [atForm, setAtForm] = useState(false)
+  const formCol = useRef(null)
   useEffect(() => {
-    const form = document.getElementById('email')
+    const form = formCol.current
     if (!form || typeof IntersectionObserver !== 'function') return undefined
     const seen = new IntersectionObserver(([entry]) => setAtForm(entry.isIntersecting), { threshold: 0.25 })
     seen.observe(form)
@@ -91,7 +94,7 @@ export default function HowWeTeach() {
                 <a className="btn btn-primary btn-block" href="#email" onClick={toForm('how-we-teach-bar')} data-cy="hwt-start">{COPY.ask.button} <ArrowRight /></a>
               </div>
             </div>
-            <div className="hwt-form-col">
+            <div className="hwt-form-col" ref={formCol}>
               <HowWeTeachForm location="how-we-teach" />
             </div>
           </div>

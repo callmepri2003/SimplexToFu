@@ -21,6 +21,7 @@ export default function HowWeTeachForm({ location = 'how-we-teach' }) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
   const thanks = useRef(null)
+  const posting = useRef(false) // a second submit before the screen has redrawn must not send twice
 
   useEffect(() => {
     note(1, 'view')
@@ -42,7 +43,8 @@ export default function HowWeTeachForm({ location = 'how-we-teach' }) {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (sending) return
+    if (posting.current) return
+    posting.current = true
     setSending(true)
     setError(null)
     const attribution = getAttribution()
@@ -69,6 +71,7 @@ export default function HowWeTeachForm({ location = 'how-we-teach' }) {
       trackEvent('form_error', { location })
       setError(A.error(PHONE_DISPLAY))
       setSending(false)
+      posting.current = false
       return
     }
     // Bots fill the hidden field; Formspree discards those, so nothing is counted for them.
