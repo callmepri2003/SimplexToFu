@@ -19,6 +19,24 @@ const OWN_HOSTS = ['simplextuition.com.au', 'localhost', '127.0.0.1']
 
 const PARAM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid']
 
+// Links at the foot of the owner's emails are short: /free-diagnostic?e=3 (which email, 1 to 7, or
+// `p` for the pricing email). Here that becomes the same tags any other tagged link carries, so the
+// rest of this file needs to know nothing about emails. A tag already on the link always wins.
+const EMAIL_LINK_PATH = '/free-diagnostic'
+const EMAIL_LINK_TAGS = { utm_source: 'email', utm_medium: 'sequence', utm_campaign: 'school-knows' }
+
+// Pure: the query string to classify for a page view of `pathname`.
+export function withEmailLinkTags(pathname = '', search = '') {
+  if (pathname.replace(/(.)\/$/, '$1') !== EMAIL_LINK_PATH) return search
+  const params = new URLSearchParams(search)
+  const e = (params.get('e') || '').toLowerCase()
+  if (!/^([1-7]|p)$/.test(e)) return search
+  Object.entries({ ...EMAIL_LINK_TAGS, utm_content: `email-${e}` }).forEach(([k, v]) => {
+    if (!params.get(k)) params.set(k, v)
+  })
+  return `?${params.toString()}`
+}
+
 const hostOf = (url) => {
   try {
     return new URL(url).hostname.replace(/^www\./, '').toLowerCase()
@@ -60,6 +78,9 @@ export function classifyTouch({ search = '', referrer = '' } = {}) {
     } else if (has(src, ['facebook', 'instagram', 'meta', 'fb', 'ig'])) {
       channel = 'Facebook'
       detail = has(med, ['cpc', 'paid', 'ad']) ? 'Facebook/Instagram ad' : 'Facebook/Instagram post'
+    } else if (src === 'email') {
+      // Our own emails. Which series and which email travel in the words, so they reach Desk and the sheet.
+      channel = 'Other'; detail = `Email (${[p.utm_campaign, p.utm_content].filter(Boolean).join(' · ') || med || 'link'})`
     } else if (has(med, ['qr', 'print', 'flyer']) || has(src, ['qr', 'flyer', 'door', 'sign', 'stall'])) {
       channel = 'Other'; detail = `Print/QR (${src || med})`
     } else {
@@ -101,7 +122,7 @@ export function mergeTouch(state, touch, now = Date.now()) {
 export function captureAttribution(win = typeof window === 'undefined' ? undefined : window) {
   if (!win) return
   try {
-    const touch = classifyTouch({ search: win.location.search, referrer: win.document.referrer })
+    const touch = classifyTouch({ search: withEmailLinkTags(win.location.pathname, win.location.search), referrer: win.document.referrer })
     touch.landing_page = win.location.pathname + win.location.search
     const stored = JSON.parse(win.localStorage.getItem(KEY) || 'null')
     win.localStorage.setItem(KEY, JSON.stringify(mergeTouch(stored, touch)))

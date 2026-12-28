@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest'
-import { classifyTouch, mergeTouch, captureAttribution, getAttribution } from './attribution'
+import { classifyTouch, mergeTouch, captureAttribution, getAttribution, withEmailLinkTags } from './attribution'
 
 const DAY = 24 * 60 * 60 * 1000
 const SHEET_CHANNELS = ['Google', 'Facebook', 'Referral', 'Other']
@@ -103,8 +103,46 @@ describe('capture + get', () => {
     expect(a.landing_page).toBe('/?utm_source=google&utm_medium=organic&utm_campaign=gbp')
   })
 
+  it('reads a link from the foot of the owner’s emails as that email, and keeps the link as it was', () => {
+    window.localStorage.clear()
+    captureAttribution({ location: { search: '?e=3', pathname: '/free-diagnostic' }, document: { referrer: '' }, localStorage: window.localStorage })
+    const a = getAttribution(window)
+    expect(a).toMatchObject({
+      channel: 'Other', channel_detail: 'Email (school-knows · email-3)', landing_page: '/free-diagnostic?e=3',
+      utm_source: 'email', utm_medium: 'sequence', utm_campaign: 'school-knows', utm_content: 'email-3',
+    })
+  })
+
   it('falls back safely with no stored data', () => {
     window.localStorage.clear()
     expect(getAttribution(window).channel).toBe('Other')
+  })
+})
+
+describe('withEmailLinkTags', () => {
+  const tags = (search, path = '/free-diagnostic') => Object.fromEntries(new URLSearchParams(withEmailLinkTags(path, search)))
+
+  it('turns ?e=<which email> into the tags for the email series', () => {
+    expect(tags('?e=3')).toEqual({ e: '3', utm_source: 'email', utm_medium: 'sequence', utm_campaign: 'school-knows', utm_content: 'email-3' })
+    expect(tags('?e=p').utm_content).toBe('email-p')
+    expect(tags('?e=7', '/free-diagnostic/').utm_content).toBe('email-7')
+  })
+
+  it('lets real tags on the link win', () => {
+    const t = tags('?e=3&utm_source=facebook&utm_medium=paid&utm_campaign=x&utm_content=ad-9')
+    expect(t).toMatchObject({ utm_source: 'facebook', utm_medium: 'paid', utm_campaign: 'x', utm_content: 'ad-9' })
+    expect(classifyTouch({ search: withEmailLinkTags('/free-diagnostic', '?e=3&utm_source=facebook&utm_medium=paid') }).channel).toBe('Facebook')
+  })
+
+  it('leaves everything else alone: another page, no e, or an e that is not one of the emails', () => {
+    expect(withEmailLinkTags('/groundwork', '?e=3')).toBe('?e=3')
+    expect(withEmailLinkTags('/free-diagnostic', '')).toBe('')
+    for (const e of ['0', '8', '12', 'x', '3;drop']) expect(withEmailLinkTags('/free-diagnostic', `?e=${encodeURIComponent(e)}`)).not.toMatch(/utm_/)
+    expect(classifyTouch({ search: withEmailLinkTags('/free-diagnostic', '') }).direct).toBe(true)
+  })
+
+  it('files an email link under Other on the sheet, naming the series and the email', () => {
+    const t = classifyTouch({ search: withEmailLinkTags('/free-diagnostic', '?e=p') })
+    expect([t.channel, t.detail, t.direct]).toEqual(['Other', 'Email (school-knows · email-p)', false])
   })
 })

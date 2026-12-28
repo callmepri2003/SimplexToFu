@@ -10,6 +10,7 @@ import WhatHappensNext from './pages/WhatHappensNext'
 import Privacy from './pages/Privacy'
 import NextYear from './pages/NextYear'
 import HowWeTeach from './pages/HowWeTeach'
+import FreeDiagnostic from './pages/FreeDiagnostic'
 import NotFound from './pages/NotFound'
 import { CHAIN_PATH, MAP_PATH } from './data/skillsChainCopy'
 import { GROUNDWORK_PATH } from './data/groundworkCopy'
@@ -17,6 +18,7 @@ import { WHAT_HAPPENS_NEXT_PATH } from './data/whatHappensNextCopy'
 import { PRIVACY_PATH } from './data/privacyCopy'
 import { NEXT_YEAR_PATH } from './data/nextYearCopy'
 import { HOW_WE_TEACH_PATH } from './data/howWeTeachCopy'
+import { FREE_DIAGNOSTIC_PATH } from './data/freeDiagnosticCopy'
 import RouteTracker from './components/RouteTracker'
 
 // Router-agnostic so the browser (BrowserRouter, main.jsx) and the prerender
@@ -35,6 +37,7 @@ export default function App() {
         <Route path={PRIVACY_PATH} element={<Privacy />} />
         <Route path={NEXT_YEAR_PATH} element={<NextYear />} />
         <Route path={HOW_WE_TEACH_PATH} element={<HowWeTeach />} />
+        <Route path={FREE_DIAGNOSTIC_PATH} element={<FreeDiagnostic />} />
         <Route path="/thank-you" element={<ThankYou />} />
         {/* Retired page. vercel.json 308s it in production; this covers dev. */}
         <Route path="/diagnostic" element={<Navigate to="/" replace />} />

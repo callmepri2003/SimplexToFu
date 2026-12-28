@@ -1,0 +1,65 @@
+/* The free maths diagnostic page (/free-diagnostic): where the owner's emails lead. Tokens only,
+   no hex. A short page: section grounds alternate --bg and --panel and it ends on the one dark
+   section, which holds the booking. The highlighter swipe is in the h1 only. The booking card's
+   own styles are groundwork.css (the same card). */
+
+/* ── Above the fold: say it, one button. Wide and centred until there is a video. ── */
+.fd-hero { padding-block: clamp(36px, 5vw, 72px) clamp(48px, 6vw, 80px); }
+.fd-hero-copy { max-width: 980px; margin-inline: auto; text-align: center; }
+.fd-hero h1 { font-size: clamp(34px, 5.4vw, 64px); margin-top: 12px; }
+.fd-hero .hero-sub { color: var(--ink-2); font-size: clamp(18px, 1.9vw, 22px); max-width: 34em; margin-inline: auto; }
+.fd-hero .gw-cta-row { justify-content: center; flex-direction: column; gap: 12px; }
+/* With a video: the words on the left, the video on the right. */
+.fd-hero.has-vsl .fd-hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+.fd-hero.has-vsl .fd-hero-copy { text-align: left; margin: 0; }
+.fd-hero.has-vsl h1 { font-size: clamp(32px, 4vw, 48px); }
+.fd-hero.has-vsl .hero-sub { margin-inline: 0; }
+.fd-hero.has-vsl .gw-cta-row { align-items: flex-start; }
+.fd-vsl { margin: 0; }
+.fd-vsl-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-lg); background: var(--ink); box-shadow: var(--shadow); }
+
+.fd .block { padding-block: clamp(48px, 6vw, 80px); }
+.fd-h2 { font-size: clamp(28px, 3.6vw, 40px); margin-bottom: clamp(22px, 3vw, 36px); }
+
+/* ── What happens in the hour: three across ─────────────────────────────── */
+.fd-hour { background: var(--panel); border-block: 1px solid var(--line); }
+.fd-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
+.fd-steps li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+.fd-steps .step-num { font-size: 40px; width: 30px; transform: rotate(-2deg); }
+.fd-steps p { font-size: 19px; }
+
+/* ── Who teaches: Pri's words on the left, two reviews on the right ─────── */
+.fd-who-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+.fd-who-copy p { font-size: 20px; }
+.fd-rating { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 600; }
+.fd-who-copy .fd-rating { font-size: 17px; }
+.fd-reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.fd-reviews .review { padding: 22px; }
+.fd-reviews .review blockquote { font-size: 17px; margin-top: 0; }
+
+/* ── Before you book: three questions, shown open ───────────────────────── */
+.fd-questions { background: var(--panel); border-block: 1px solid var(--line); }
+.fd-qa { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
+.fd-qa dt { font-weight: 800; font-size: 20px; }
+.fd-qa dd { margin: 8px 0 0; color: var(--ink-2); font-size: 18px; }
+
+/* ── The booking card: this page offers three places ────────────────────── */
+.gw-where-3 { grid-template-columns: repeat(3, 1fr); }
+.gw-field-note { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+
+@media (max-width: 900px) {
+  .fd-hero { padding-top: 24px; }
+  .fd-hero-copy, .fd-hero.has-vsl .fd-hero-copy { text-align: left; }
+  .fd-hero h1 { font-size: clamp(30px, 8.6vw, 40px); }
+  .fd-hero .hero-sub { font-size: 18px; margin-top: 14px; margin-inline: 0; }
+  .fd-hero .gw-cta-row { align-items: stretch; }
+  .fd-hero.has-vsl .fd-hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .fd-steps, .fd-qa, .fd-who-grid { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (max-width: 560px) {
+  .fd-reviews { grid-template-columns: 1fr; }
+  .gw-where-3 { grid-template-columns: 1fr; }
+  /* The last button names the day and time, so it is long: give it the row, with Back under it. */
+  .fd .gw-nav-last { flex-direction: column-reverse; align-items: stretch; }
+  .fd .gw-nav-last .gw-back { align-self: flex-start; }
+}
