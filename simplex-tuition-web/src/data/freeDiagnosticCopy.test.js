@@ -90,10 +90,13 @@ describe('free diagnostic copy', () => {
     }
   })
 
-  it('thanks her with the text that is coming and the school report to bring', () => {
+  it('thanks her, says Pri will text to confirm, and asks for the school report', () => {
     const t = FREE_DIAGNOSTIC.thanks
     expect(t.h1('Yusuf').join('')).toBe('Yusuf’s free maths diagnostic is booked.')
-    expect(t.body).toMatch(/confirmation text/)
-    expect(t.body).toMatch(/last school report/)
+    expect(t.body).toBe('Pri will text you to confirm. Please have your child’s last school report ready. If you need to change the time, reply to my email.')
+  })
+
+  it('never says the confirmation text is automatic, instant or already sent: a person sends it', () => {
+    expect(allCopy()).not.toMatch(/on its way|automatic|instant|right away|straight away|immediately|has been sent|have sent|just sent|we sent|as soon as/i)
   })
 })

@@ -106,7 +106,8 @@ export const FREE_DIAGNOSTIC = {
     h1: (child) => [`${child}’s free maths diagnostic is `, 'booked.'],
     whereHome: 'The tutor comes to you.',
     whereOnline: 'Online, by video call',
-    body: 'A confirmation text is on its way to your mobile. Please have your child’s last school report ready. If you need to change the time, reply to my email.',
+    // A person sends the text, so it is promised as coming from Pri, never as sent or on its way.
+    body: 'Pri will text you to confirm. Please have your child’s last school report ready. If you need to change the time, reply to my email.',
     textMessage: 'Hi Simplex, I just booked the free maths diagnostic on your website.',
   },
 }
