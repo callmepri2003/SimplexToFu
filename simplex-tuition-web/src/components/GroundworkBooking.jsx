@@ -1,17 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PHONE, PHONE_DISPLAY, TEXT_PHONE_DISPLAY } from '../data/content'
-import { GROUNDWORK as COPY } from '../data/groundworkCopy'
-import { trackEvent, trackLead } from '../hooks/useAnalytics'
+import { trackEvent } from '../hooks/useAnalytics'
 import { getAttribution } from '../utils/attribution'
 import { buildEnquiry, bookSlot } from '../utils/enquiries'
 import { buildDeskEnquiry, leadReceived, sendToDesk } from '../utils/desk'
 import { textUrl, trackText, trackPhone } from '../utils/contact'
 import { bookableDays, slotLabel } from '../utils/slots'
+import { GROUNDWORK_FLOW } from './bookingFlows'
 import { ArrowRight, Message } from './icons'
-
-const STEPS = 5
-const OFFER = { id: 'groundwork', subject: 'New Groundwork diagnostic booking' }
 
 // Slots already booked, from the Apps Script (integrations/enquiries-sheet, doGet). Best-effort:
 // if it is not configured or fails, every slot shows and the calendar event is still created on
@@ -30,9 +27,15 @@ async function fetchTakenSlots() {
 
 // One question at a time, lowest commitment first (the child's year is a tap), the calendar
 // last. The parent picks her own day and time: nothing is confirmed by phone or text afterwards.
+// That order and those words are /groundwork's `flow` (bookingFlows.js); another page passes its own
+// and shares the rest: the calendar, the taken-slot checks and the places a booking is sent.
 // The booking lands in four places: Formspree (email + archive), Simplex Desk, and, via the Apps
 // Script hand-off, the Enquiries tab (channel attribution, Trial Date) and Pri's Google Calendar.
-export default function GroundworkBooking({ location = 'groundwork' }) {
+export default function GroundworkBooking({ location = 'groundwork', flow = GROUNDWORK_FLOW }) {
+  const COPY = flow.copy
+  const STEPS = flow.steps.length
+  const OFFER = flow.offer
+  const calendarStep = flow.steps.findIndex((st) => st.blocks.includes('calendar')) + 1
   const navigate = useNavigate()
   const [step, setStep] = useState(1)
   const [form, setForm] = useState({ year: '', child: '', parent: '', phone: '', email: '', where: 'home', address: '' })
@@ -47,11 +50,11 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
 
   // Grey out what is already booked, once the parent reaches the calendar.
   useEffect(() => {
-    if (step !== 5) return
+    if (step !== calendarStep) return
     let live = true
     fetchTakenSlots().then((taken) => { if (live && taken.length) setDays(bookableDays({ taken })) })
     return () => { live = false }
-  }, [step])
+  }, [step, calendarStep])
 
   const markStarted = () => {
     if (started.current) return
@@ -63,6 +66,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
     setForm((f) => ({ ...f, [field]: value }))
   }
   const go = (n) => {
+    setError(null)
     setStep(n)
     trackEvent('form_step', { location, step: n })
   }
@@ -81,6 +85,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
     setSlot(null)
     setError(B.slotTaken)
     setSubmitting(false)
+    setStep(calendarStep)
     trackEvent('slot_taken', { location })
   }
 
@@ -89,9 +94,12 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
     if (!slot) return
     setSubmitting(true)
     setError(null)
+    const place = flow.places[form.where]
     const atHome = form.where === 'home'
-    const where = atHome ? 'In our home' : 'At the Austral space'
-    const concern = `Groundwork diagnostic · ${chosen} · ${where}${atHome && form.address ? ` (${form.address})` : ''}`
+    const where = place.label
+    // A street address only when the tutor goes to them; a place with no street (online) says so instead.
+    const address = atHome ? form.address : place.address || ''
+    const concern = `${OFFER.name} · ${chosen} · ${where}${atHome && form.address ? ` (${form.address})` : ''}`
     try {
       const attribution = getAttribution()
 
@@ -106,7 +114,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
           slotStart: slot.start,
           slotLabel: chosen,
           where,
-          address: atHome ? form.address : '',
+          address,
           child: form.child,
           email: form.email,
         })
@@ -118,7 +126,8 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
         ? Promise.resolve(false)
         : sendToDesk(buildDeskEnquiry({
           form: 'groundwork', name: form.parent, phone: form.phone, email: form.email, year: form.year, location, attribution,
-          booking: { child: form.child, slotStart: slot.start, where: form.where, address: atHome ? form.address : '' },
+          ...(flow.deskConcern ? { concern: flow.deskConcern({ where, attribution }) } : {}),
+          booking: { child: form.child, slotStart: slot.start, where: place.desk, address },
         }))
 
       // 4. The email + archive copy, as every other form on the site.
@@ -132,7 +141,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
           email: form.email,
           yearLevel: form.year,
           where,
-          address: atHome ? form.address : '',
+          address,
           slot_start: slot.start,
           slot_label: chosen,
           offer: OFFER.id,
@@ -143,7 +152,7 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
         }),
       })
       if (!(await leadReceived(formspree, desk))) throw new Error('Submission failed')
-      trackLead({ location, year_level: form.year, offer: OFFER.id, channel: attribution.channel, channel_detail: attribution.channel_detail })
+      flow.track({ location, year_level: form.year, offer: OFFER.id, channel: attribution.channel, channel_detail: attribution.channel_detail })
       navigate('/thank-you', { state: { offer: OFFER.id, child: form.child, where: form.where, address: form.address, slot: chosen } })
     } catch {
       trackEvent('form_error', { location })
@@ -154,6 +163,124 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
 
   const childName = form.child.trim() || 'your child'
   const pct = Math.round((step / STEPS) * 100)
+  const current = flow.steps[step - 1]
+  const last = step === STEPS
+  const W = B.steps.when
+  // A screen can be left once its taps are made (typed fields are checked by the browser).
+  const ready = current.blocks.every((b) => (b === 'year' ? form.year : b === 'calendar' ? slot : true))
+
+  const blocks = {
+    year: () => (
+      <>
+        <h3 className="gw-q">{B.steps.year.q}</h3>
+        <div className="gw-chips" role="group" aria-label={B.steps.year.q}>
+          {COPY.years.map((y) => (
+            <button key={y} type="button" className={`gw-chip${form.year === y ? ' on' : ''}`} aria-pressed={form.year === y} onClick={() => set('year', y)} data-cy={`gw-year-${y.replace(' ', '-').toLowerCase()}`}>{y}</button>
+          ))}
+        </div>
+      </>
+    ),
+    child: (first) => (
+      <>
+        <h3 className="gw-q">{B.steps.child.q}</h3>
+        <p className="gw-note">{B.steps.child.note}</p>
+        <div className="field">
+          <label htmlFor="gw-child">{B.steps.child.label}</label>
+          <input id="gw-child" type="text" autoComplete="off" value={form.child} onChange={(e) => set('child', e.target.value)} required autoFocus={first} data-cy="gw-child" />
+        </div>
+      </>
+    ),
+    parent: (first) => (
+      <>
+        <h3 className="gw-q">{B.steps.parent.q}</h3>
+        <div className="field">
+          <label htmlFor="gw-parent">{B.steps.parent.label}</label>
+          <input id="gw-parent" type="text" autoComplete="given-name" value={form.parent} onChange={(e) => set('parent', e.target.value)} required autoFocus={first} data-cy="gw-parent" />
+        </div>
+      </>
+    ),
+    contact: (first) => (
+      <>
+        {B.steps.contact.q && <h3 className="gw-q">{B.steps.contact.q}</h3>}
+        <div className="field">
+          <label htmlFor="gw-phone">{B.steps.contact.phone}</label>
+          <input id="gw-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="04xx xxx xxx" minLength={8} value={form.phone} onChange={(e) => set('phone', e.target.value)} required autoFocus={first} aria-describedby={B.steps.contact.note ? 'gw-phone-note' : undefined} data-cy="gw-phone" />
+          {B.steps.contact.note && <p className="gw-field-note" id="gw-phone-note">{B.steps.contact.note}</p>}
+        </div>
+        {flow.askEmail && (
+          <div className="field">
+            <label htmlFor="gw-email">{B.steps.contact.email} <span className="optional">{B.steps.contact.optional}</span></label>
+            <input id="gw-email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(e) => set('email', e.target.value)} data-cy="gw-email" />
+          </div>
+        )}
+      </>
+    ),
+    where: () => (
+      <>
+        <h3 className="gw-q">{W.q}</h3>
+        <div className={`gw-where gw-where-${Object.keys(flow.places).length}`} role="group" aria-label={W.q}>
+          {Object.keys(flow.places).map((id) => (
+            <button key={id} type="button" className={`gw-opt${form.where === id ? ' on' : ''}`} aria-pressed={form.where === id} onClick={() => set('where', id)} data-cy={`gw-where-${id}`}>
+              <strong>{W[id].title}</strong><small>{W[id].note}</small>
+            </button>
+          ))}
+        </div>
+        {form.where === 'home' ? (
+          <div className="field">
+            <label htmlFor="gw-address">{W.address.label}</label>
+            <input id="gw-address" type="text" autoComplete="street-address" placeholder={W.address.placeholder} value={form.address} onChange={(e) => set('address', e.target.value)} required data-cy="gw-address" />
+          </div>
+        ) : (
+          <div className="gw-centre" data-cy={`gw-${form.where}-address`}>
+            <strong>{W[`${form.where}Card`].title}</strong>
+            <span>{W[`${form.where}Card`].note}</span>
+          </div>
+        )}
+      </>
+    ),
+    calendar: (first) => (
+      <>
+        <h3 className={`gw-q${first ? '' : ' gw-q-sm'}`}>{W.dayQ}</h3>
+        <div className="gw-days" role="group" aria-label={W.dayQ} data-cy="gw-days">
+          {days.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              className={`gw-day${d.key === day?.key ? ' on' : ''}${d.open === 0 ? ' full' : ''}`}
+              aria-pressed={d.key === day?.key}
+              disabled={d.open === 0}
+              onClick={() => { markStarted(); setDayKey(d.key); setSlot(null) }}
+              data-cy={`gw-day-${d.key}`}
+            >
+              <small>{d.weekday}</small><strong>{d.dayNum}</strong><small>{d.month}</small>
+            </button>
+          ))}
+        </div>
+
+        {day && (
+          <>
+            <h3 className="gw-q gw-q-sm">{W.timeQ(childName, day.label)}</h3>
+            <div className="gw-chips gw-times" role="group" aria-label={W.timeQ(childName, day.label)}>
+              {day.slots.map((s) => (
+                <button
+                  key={s.start}
+                  type="button"
+                  className={`gw-chip${slot?.start === s.start ? ' on' : ''}${s.taken ? ' taken' : ''}`}
+                  aria-pressed={slot?.start === s.start}
+                  disabled={s.taken}
+                  onClick={() => { markStarted(); setSlot(s) }}
+                  data-cy="gw-time"
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <p className="gw-note">{W.timeNote}</p>
+      </>
+    ),
+  }
 
   return (
     <div className="gw-book-card" data-cy="groundwork-booking">
@@ -163,150 +290,37 @@ export default function GroundworkBooking({ location = 'groundwork' }) {
       </div>
       <p className="sr-only" aria-live="polite">Step {step} of {STEPS}</p>
 
-      {step === 1 && (
-        <form className="gw-step" onSubmit={next} data-cy="gw-step-year">
-          <h3 className="gw-q">{B.steps.year.q}</h3>
-          <div className="gw-chips" role="group" aria-label={B.steps.year.q}>
-            {COPY.years.map((y) => (
-              <button key={y} type="button" className={`gw-chip${form.year === y ? ' on' : ''}`} aria-pressed={form.year === y} onClick={() => set('year', y)} data-cy={`gw-year-${y.replace(' ', '-').toLowerCase()}`}>{y}</button>
-            ))}
-          </div>
-          <div className="gw-nav">
-            <span />
-            <button type="submit" className="btn btn-primary" disabled={!form.year} data-cy="gw-next">{B.next} <ArrowRight /></button>
-          </div>
-        </form>
-      )}
+      <form className="gw-step" key={current.id} onSubmit={last ? handleSubmit : next} data-cy={`gw-step-${current.id}`}>
+        {current.blocks.map((b, i) => <Fragment key={b}>{blocks[b](i === 0)}</Fragment>)}
 
-      {step === 2 && (
-        <form className="gw-step" onSubmit={next} data-cy="gw-step-child">
-          <h3 className="gw-q">{B.steps.child.q}</h3>
-          <p className="gw-note">{B.steps.child.note}</p>
-          <div className="field">
-            <label htmlFor="gw-child">{B.steps.child.label}</label>
-            <input id="gw-child" type="text" autoComplete="off" value={form.child} onChange={(e) => set('child', e.target.value)} required autoFocus data-cy="gw-child" />
-          </div>
-          <div className="gw-nav">
-            <button type="button" className="gw-back" onClick={back}>← {B.back}</button>
-            <button type="submit" className="btn btn-primary" data-cy="gw-next">{B.next} <ArrowRight /></button>
-          </div>
-        </form>
-      )}
+        {/* Honeypot: hidden from people, irresistible to spam bots. */}
+        {last && <input type="text" name="_gotcha" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={gotcha} onChange={(e) => setGotcha(e.target.value)} />}
 
-      {step === 3 && (
-        <form className="gw-step" onSubmit={next} data-cy="gw-step-parent">
-          <h3 className="gw-q">{B.steps.parent.q}</h3>
-          <div className="field">
-            <label htmlFor="gw-parent">{B.steps.parent.label}</label>
-            <input id="gw-parent" type="text" autoComplete="given-name" value={form.parent} onChange={(e) => set('parent', e.target.value)} required autoFocus data-cy="gw-parent" />
-          </div>
-          <div className="gw-nav">
-            <button type="button" className="gw-back" onClick={back}>← {B.back}</button>
-            <button type="submit" className="btn btn-primary" data-cy="gw-next">{B.next} <ArrowRight /></button>
-          </div>
-        </form>
-      )}
+        {error && <p className="form-error" role="alert" data-cy="form-error">{error}</p>}
 
-      {step === 4 && (
-        <form className="gw-step" onSubmit={next} data-cy="gw-step-contact">
-          <h3 className="gw-q">{B.steps.contact.q}</h3>
-          <div className="field">
-            <label htmlFor="gw-phone">{B.steps.contact.phone}</label>
-            <input id="gw-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="04xx xxx xxx" minLength={8} value={form.phone} onChange={(e) => set('phone', e.target.value)} required autoFocus data-cy="gw-phone" />
-          </div>
-          <div className="field">
-            <label htmlFor="gw-email">{B.steps.contact.email} <span className="optional">{B.steps.contact.optional}</span></label>
-            <input id="gw-email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(e) => set('email', e.target.value)} data-cy="gw-email" />
-          </div>
-          <div className="gw-nav">
-            <button type="button" className="gw-back" onClick={back}>← {B.back}</button>
-            <button type="submit" className="btn btn-primary" data-cy="gw-next">{B.next} <ArrowRight /></button>
-          </div>
-        </form>
-      )}
-
-      {step === 5 && (
-        <form className="gw-step" onSubmit={handleSubmit} data-cy="gw-step-when">
-          <h3 className="gw-q">{B.steps.when.q}</h3>
-          <div className="gw-where" role="group" aria-label={B.steps.when.q}>
-            <button type="button" className={`gw-opt${form.where === 'home' ? ' on' : ''}`} aria-pressed={form.where === 'home'} onClick={() => set('where', 'home')} data-cy="gw-where-home">
-              <strong>{B.steps.when.home.title}</strong><small>{B.steps.when.home.note}</small>
-            </button>
-            <button type="button" className={`gw-opt${form.where === 'centre' ? ' on' : ''}`} aria-pressed={form.where === 'centre'} onClick={() => set('where', 'centre')} data-cy="gw-where-centre">
-              <strong>{B.steps.when.centre.title}</strong><small>{B.steps.when.centre.note}</small>
-            </button>
-          </div>
-          {form.where === 'home' ? (
-            <div className="field">
-              <label htmlFor="gw-address">{B.steps.when.address.label}</label>
-              <input id="gw-address" type="text" autoComplete="street-address" placeholder={B.steps.when.address.placeholder} value={form.address} onChange={(e) => set('address', e.target.value)} required data-cy="gw-address" />
-            </div>
-          ) : (
-            <div className="gw-centre" data-cy="gw-centre-address">
-              <strong>{B.steps.when.centreCard.title}</strong>
-              <span>{B.steps.when.centreCard.note}</span>
-            </div>
-          )}
-
-          <h3 className="gw-q gw-q-sm">{B.steps.when.dayQ}</h3>
-          <div className="gw-days" role="group" aria-label={B.steps.when.dayQ} data-cy="gw-days">
-            {days.map((d) => (
-              <button
-                key={d.key}
-                type="button"
-                className={`gw-day${d.key === day?.key ? ' on' : ''}${d.open === 0 ? ' full' : ''}`}
-                aria-pressed={d.key === day?.key}
-                disabled={d.open === 0}
-                onClick={() => { markStarted(); setDayKey(d.key); setSlot(null) }}
-                data-cy={`gw-day-${d.key}`}
-              >
-                <small>{d.weekday}</small><strong>{d.dayNum}</strong><small>{d.month}</small>
-              </button>
-            ))}
-          </div>
-
-          {day && (
-            <>
-              <h3 className="gw-q gw-q-sm">{B.steps.when.timeQ(childName, day.label)}</h3>
-              <div className="gw-chips gw-times" role="group" aria-label={B.steps.when.timeQ(childName, day.label)}>
-                {day.slots.map((s) => (
-                  <button
-                    key={s.start}
-                    type="button"
-                    className={`gw-chip${slot?.start === s.start ? ' on' : ''}${s.taken ? ' taken' : ''}`}
-                    aria-pressed={slot?.start === s.start}
-                    disabled={s.taken}
-                    onClick={() => { markStarted(); setSlot(s) }}
-                    data-cy="gw-time"
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          <p className="gw-note">{B.steps.when.timeNote}</p>
-
-          {/* Honeypot: hidden from people, irresistible to spam bots. */}
-          <input type="text" name="_gotcha" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={gotcha} onChange={(e) => setGotcha(e.target.value)} />
-
-          {error && <p className="form-error" role="alert" data-cy="form-error">{error}</p>}
-
-          <div className="gw-nav">
-            <button type="button" className="gw-back" onClick={back}>← {B.back}</button>
+        <div className={`gw-nav${last ? ' gw-nav-last' : ''}`}>
+          {step > 1 ? <button type="button" className="gw-back" onClick={back}>← {B.back}</button> : <span />}
+          {last ? (
             <button type="submit" className="btn btn-primary" disabled={submitting || !slot} data-cy="gw-submit">
               {submitting ? B.submitting : chosen ? B.submitFor(chosen) : B.submit} {!submitting && <ArrowRight />}
             </button>
-          </div>
-        </form>
-      )}
+          ) : (
+            <button type="submit" className="btn btn-primary" disabled={!ready} data-cy="gw-next">{B.next} <ArrowRight /></button>
+          )}
+        </div>
+      </form>
 
       <p className="gw-foot">
-        {B.foot}{' '}
-        <a href={textUrl(COPY.textMessage)} onClick={() => trackText(`form-${location}`)} data-cy="form-text">
-          <Message /> {TEXT_PHONE_DISPLAY}
-        </a>
-        {' '}or call <a href={`tel:${PHONE}`} onClick={() => trackPhone(`form-${location}`)}>{PHONE_DISPLAY}</a>.
+        {B.foot}
+        {flow.footContact && (
+          <>
+            {' '}
+            <a href={textUrl(COPY.textMessage)} onClick={() => trackText(`form-${location}`)} data-cy="form-text">
+              <Message /> {TEXT_PHONE_DISPLAY}
+            </a>
+            {' '}or call <a href={`tel:${PHONE}`} onClick={() => trackPhone(`form-${location}`)}>{PHONE_DISPLAY}</a>.
+          </>
+        )}
       </p>
     </div>
   )

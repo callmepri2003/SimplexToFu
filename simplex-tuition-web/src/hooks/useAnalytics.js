@@ -10,6 +10,15 @@ export function trackLead(params = {}) {
   if (typeof window.fbq === 'function') window.fbq('track', 'Lead')
 }
 
+// A booking by someone already counted as a lead (the free maths diagnostic page is reached only
+// from the owner's emails, and those parents fired `Lead` when they asked for our prices). GA4
+// gets the same event as every other booking, told apart by `offer`; Meta gets its standard
+// `Schedule`, never a second `Lead`.
+export function trackSchedule(params = {}) {
+  trackEvent('qualify_lead', params)
+  if (typeof window.fbq === 'function') window.fbq('track', 'Schedule')
+}
+
 // An email given for the maths skills map. Deliberately NOT a lead: `qualify_lead` and Meta's
 // `Lead` mean a parent asked to be called, and ads are optimised on them. This is a softer step,
 // so it gets GA4's standard `sign_up` and Meta's `CompleteRegistration`.
